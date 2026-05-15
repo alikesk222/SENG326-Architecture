@@ -1,0 +1,114 @@
+@startuml Metrics_Sizes_Detailed
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 11
+skinparam packageStyle rectangle
+skinparam backgroundColor white
+
+title Checkstyle 13.2.0 — checks.metrics & checks.sizes Packages (Detailed UML)
+
+package "com.puppycrawl.tools.checkstyle.api" #90EE90 {
+    abstract class AbstractCheck {
+        +{abstract} getRequiredTokens(): int[]
+        +{abstract} getAcceptableTokens(): int[]
+        +{abstract} visitToken(ast: DetailAST): void
+        +leaveToken(ast: DetailAST): void
+        #log(line: int, key: String, args: Object...): void
+    }
+    abstract class AbstractFileSetCheck {
+        +{abstract} process(file: File, fileText: FileText): void
+        #log(line: int, key: String, args: Object...): void
+    }
+}
+
+package "com.puppycrawl.tools.checkstyle.checks.metrics" #87CEEB {
+    abstract class AbstractClassCouplingCheck extends AbstractCheck {
+        #max: int
+        #getClassNames(): Set<String>
+        +visitToken(ast: DetailAST): void
+    }
+    class BooleanExpressionComplexityCheck extends AbstractCheck {
+        -max: int = 3
+        +getRequiredTokens(): int[]
+        +visitToken(ast: DetailAST): void
+    }
+    class ClassDataAbstractionCouplingCheck extends AbstractClassCouplingCheck {
+        -max: int = 7
+    }
+    class ClassFanOutComplexityCheck extends AbstractClassCouplingCheck {
+        -max: int = 20
+    }
+    class CyclomaticComplexityCheck extends AbstractCheck {
+        -max: int = 10
+        -switchBlockAsSingleDecisionPoint: boolean
+        +visitToken(ast: DetailAST): void
+    }
+    class JavaNCSSCheck extends AbstractCheck {
+        -methodMaximum: int = 45
+        -classMaximum: int = 1500
+        -fileMaximum: int = 2000
+        +visitToken(ast: DetailAST): void
+    }
+    class NPathComplexityCheck extends AbstractCheck {
+        -max: int = 200
+        +visitToken(ast: DetailAST): void
+    }
+}
+
+package "com.puppycrawl.tools.checkstyle.checks.sizes" #DDA0DD {
+    class AnonInnerLengthCheck extends AbstractCheck {
+        -max: int = 20
+        +visitToken(ast: DetailAST): void
+    }
+    class ExecutableStatementCountCheck extends AbstractCheck {
+        -max: int = 30
+        +visitToken(ast: DetailAST): void
+    }
+    class FileLengthCheck extends AbstractFileSetCheck {
+        -max: int = 2000
+        +process(file: File, fileText: FileText): void
+    }
+    class LambdaBodyLengthCheck extends AbstractCheck {
+        -max: int = 10
+        +visitToken(ast: DetailAST): void
+    }
+    class LineLengthCheck extends AbstractFileSetCheck {
+        -max: int = 80
+        -ignorePattern: Pattern
+        +process(file: File, fileText: FileText): void
+    }
+    class MethodCountCheck extends AbstractCheck {
+        -maxTotal: int = 100
+        -maxPrivate: int
+        +visitToken(ast: DetailAST): void
+    }
+    class MethodLengthCheck extends AbstractCheck {
+        -max: int = 150
+        -countEmpty: boolean = true
+        +visitToken(ast: DetailAST): void
+    }
+    class OuterTypeNumberCheck extends AbstractCheck {
+        -max: int = 1
+        +visitToken(ast: DetailAST): void
+    }
+    class ParameterNumberCheck extends AbstractCheck {
+        -max: int = 7
+        +visitToken(ast: DetailAST): void
+    }
+    class RecordComponentNumberCheck extends AbstractCheck {
+        -max: int = 8
+        +visitToken(ast: DetailAST): void
+    }
+}
+
+ClassDataAbstractionCouplingCheck --|> AbstractClassCouplingCheck
+ClassFanOutComplexityCheck --|> AbstractClassCouplingCheck
+AbstractClassCouplingCheck --|> AbstractCheck
+
+note "7 metric checks\nAll extend AbstractCheck\nvia AbstractClassCouplingCheck\nor directly" as N1
+checks.metrics .. N1
+
+note "10 size checks\n8 extend AbstractCheck\n2 extend AbstractFileSetCheck\n(LineLengthCheck, FileLengthCheck)" as N2
+checks.sizes .. N2
+
+@enduml

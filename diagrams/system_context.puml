@@ -1,0 +1,53 @@
+@startuml System_Context
+!theme plain
+skinparam backgroundColor white
+skinparam ArrowColor #333333
+skinparam actorStyle awesome
+
+title Checkstyle 13.2.0 — System Context & Execution Model
+
+actor "Java Developer" as DEV
+actor "CI/CD Pipeline\n(GitHub Actions, Jenkins)" as CI
+
+rectangle "Build Tools" #LightYellow {
+    component "Maven Plugin\n(checkstyle-maven-plugin)" as MVN
+    component "Gradle Plugin\n(checkstyle task)" as GRD
+    component "Ant Task\n(CheckstyleAntTask)" as ANT
+}
+
+rectangle "Checkstyle 13.2.0" #FFB6C1 {
+    component "CLI Entry\nMain.java\n(picocli)" as CLI
+    component "Core Engine\nChecker + TreeWalker\nJavaParser (ANTLR4)" as ENGINE
+    component "292 Check Rules\n14 categories" as CHECKS
+    component "Output Adapters\nDefaultLogger / XMLLogger\nSarifLogger" as OUT
+    CLI --> ENGINE
+    ENGINE --> CHECKS
+    CHECKS --> OUT
+}
+
+database "Java Source Files\n(.java)" as SRC
+file "Config File\n(google_checks.xml\nsun_checks.xml)" as CFG
+file "Violations Report\n(stdout / .xml / .sarif)" as RPT
+
+DEV --> CLI : java -jar checkstyle-all.jar\n-c config.xml src/
+CI --> MVN
+CI --> GRD
+CI --> ANT
+MVN --> ENGINE : programmatic API
+GRD --> ENGINE : programmatic API
+ANT --> ENGINE : programmatic API
+SRC --> ENGINE : input
+CFG --> CLI : config
+OUT --> RPT : output
+DEV <-- RPT : review violations
+
+note right of ENGINE
+  External Dependencies:
+  • ANTLR4 4.13.2 (parsing)
+  • picocli 4.7.7 (CLI)
+  • Commons BeanUtils 1.11.0 (reflection)
+  • Google Guava 33.5.0 (utilities)
+  • Apache Ant 1.10.15 (optional)
+end note
+
+@enduml

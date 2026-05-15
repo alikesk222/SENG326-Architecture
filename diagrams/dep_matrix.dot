@@ -1,0 +1,33 @@
+digraph DepMatrix {
+    rankdir=LR;
+    graph [label="Checkstyle 13.2.0 — Package Dependency Matrix\n(Blue = expected downward | Red = violations)", fontsize=14, labelloc=t, bgcolor=white];
+    node [shape=box, style="filled,rounded", fontname="Arial", fontsize=10, margin=0.2];
+    edge [fontsize=8];
+
+    // Nodes with layer colors
+    root   [label="root\n(Checker/TreeWalker/Main)", fillcolor="#FF8080"];
+    api    [label="api\n(AbstractCheck/AuditListener)", fillcolor="#FFD700"];
+    checks [label="checks.*\n(14 categories, 292 classes)", fillcolor="#90EE90"];
+    utils  [label="utils\n(CommonUtil/CheckUtil)", fillcolor="#87CEEB"];
+    grammar[label="grammar\n(ANTLR4/Lexer/Parser)", fillcolor="#DDA0DD"];
+    filters[label="filters / filefilters", fillcolor="#FFA07A"];
+    xpath  [label="xpath / xpath.iterators", fillcolor="#98FB98"];
+
+    // Downward (valid)
+    root -> api    [color=blue, penwidth=2, label="51 refs"];
+    root -> grammar[color=blue, penwidth=2, label="6 refs"];
+    root -> utils  [color=blue, label="4 refs"];
+    root -> xpath  [color=blue, label="2 refs"];
+    checks -> api  [color=blue, penwidth=3, label="135+ refs\n(all checks extend AbstractCheck)"];
+    checks -> utils[color=blue, label="uses"];
+    filters -> api [color=blue, label="9 refs"];
+    filters -> utils[color=blue, label="2 refs"];
+    filters -> xpath[color=blue, label="2 refs"];
+    xpath -> api   [color=blue, label="1 ref"];
+
+    // Violations (upward - red dashed)
+    api -> root    [color=red, style=dashed, penwidth=2, label="VIOLATION\nExternalResourceHolder→Checker\nAutomaticBean→AbstractAutomaticBean\nViolation→LocalizedMessage"];
+    api -> utils   [color=red, style=dashed, label="VIOLATION\nFileContents→CommonUtil\nAbstractCheck→CommonUtil"];
+    api -> grammar [color=red, style=dashed, label="VIOLATION\nTokenTypes→JavaLanguageLexer\nJavadocTokenTypes→CommentsLexer"];
+    utils -> checks[color=red, style=dashed, label="VIOLATION\nutils→checks.javadoc\nutils→checks.naming"];
+}

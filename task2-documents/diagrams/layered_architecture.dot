@@ -1,0 +1,58 @@
+digraph StrictLayeredArchitecture {
+    rankdir=TB;
+    node [shape=record, fontname="Arial", fontsize=11];
+    splines=ortho;
+    
+    subgraph cluster_L1 {
+        label="Layer 1 — CLI / Entry Point";
+        style=filled; fillcolor="#FFDEAD";
+        fontsize=13; fontname="Arial Bold";
+        Main [label="{Main.java|CLI argument parsing (picocli)\nApplication entry point}"];
+    }
+
+    subgraph cluster_L2 {
+        label="Layer 2 — Engine / Orchestration";
+        style=filled; fillcolor="#FFB6C1";
+        fontsize=13;
+        Checker [label="{Checker.java|RootModule\nFile iteration\nEvent dispatch}"];
+        TreeWalker [label="{TreeWalker.java|AST traversal\nCheck dispatcher}"];
+        JavaParser [label="{JavaParser.java|ANTLR4 parsing\nAST construction}"];
+        ConfigLoader [label="{ConfigurationLoader.java|XML config parsing\nModule instantiation}"];
+    }
+
+    subgraph cluster_L3 {
+        label="Layer 3 — API / Contracts";
+        style=filled; fillcolor="#90EE90";
+        fontsize=13;
+        AbstractCheck [label="{AbstractCheck|visitToken()\nleaveToken()\ngetRequiredTokens()}"];
+        AuditListener [label="{AuditListener\n«interface»|auditStarted()\nauditFinished()\naddError()}"];
+        Configuration [label="{Configuration\n«interface»|getName()\ngetAttributeValue()}"];
+        FileSetCheck [label="{FileSetCheck\n«interface»|process()\nsetFileContents()}"];
+    }
+
+    subgraph cluster_L4 {
+        label="Layer 4 — Implementation / Checks";
+        style=filled; fillcolor="#87CEEB";
+        fontsize=13;
+        MetricsChecks [label="{checks.metrics\n(7 classes)|CyclomaticComplexity\nJavaNCSS\nNPathComplexity\nClassFanOut...}"];
+        SizeChecks [label="{checks.sizes\n(10 classes)|LineLength\nMethodLength\nFileLength\nParameterNumber...}"];
+        OtherChecks [label="{checks.*\n(12 categories, 275 classes)|coding, naming, javadoc\nwhitespace, imports...}"];
+        Loggers [label="{Output Adapters|DefaultLogger\nXMLLogger\nSarifLogger}"];
+    }
+
+    // Downward dependencies
+    Main -> Checker [label="creates", color=blue];
+    Main -> ConfigLoader [label="uses", color=blue];
+    Checker -> TreeWalker [label="delegates to", color=blue];
+    Checker -> AuditListener [label="notifies", color=blue];
+    Checker -> FileSetCheck [label="processes", color=blue];
+    TreeWalker -> AbstractCheck [label="dispatches AST nodes", color=blue];
+    TreeWalker -> JavaParser [label="uses", color=blue];
+    MetricsChecks -> AbstractCheck [label="extends", color=darkgreen];
+    SizeChecks -> AbstractCheck [label="extends", color=darkgreen];
+    OtherChecks -> AbstractCheck [label="extends", color=darkgreen];
+    Loggers -> AuditListener [label="implements", color=darkgreen];
+
+    // Violations (upward)
+    AbstractCheck -> Checker [label="VIOLATION\n(ExternalResourceHolder)", color=red, style=dashed, fontcolor=red];
+}

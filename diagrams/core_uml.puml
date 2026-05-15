@@ -1,0 +1,142 @@
+@startuml Checkstyle_Core_UML
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+skinparam packageStyle rectangle
+skinparam backgroundColor white
+skinparam ArrowColor #333333
+
+title Checkstyle 13.2.0 — Core Class Hierarchy (UML)
+
+package "com.puppycrawl.tools.checkstyle.api" #90EE90 {
+    interface RootModule {
+        +addListener(listener: AuditListener)
+        +process(files: List<File>)
+        +destroy()
+    }
+    interface Configuration {
+        +getName(): String
+        +getAttributeValue(name): String
+        +getChildren(): Configuration[]
+    }
+    interface AuditListener {
+        +auditStarted(event: AuditEvent)
+        +auditFinished(event: AuditEvent)
+        +fileStarted(event: AuditEvent)
+        +fileFinished(event: AuditEvent)
+        +addError(event: AuditEvent)
+    }
+    interface FileSetCheck {
+        +process(file: File, lines: FileText)
+        +setFileContents(contents: FileContents)
+    }
+    abstract class AbstractCheck {
+        +getRequiredTokens(): int[]
+        +getAcceptableTokens(): int[]
+        +visitToken(ast: DetailAST)
+        +leaveToken(ast: DetailAST)
+    }
+    abstract class AbstractFileSetCheck implements FileSetCheck {
+        +process(file: File, lines: FileText)
+        #log(line: int, msg: String)
+    }
+    class AuditEvent {
+        -fileName: String
+        -violation: Violation
+        -line: int
+        -column: int
+    }
+}
+
+package "com.puppycrawl.tools.checkstyle" #FFB6C1 {
+    class Checker implements RootModule {
+        -fileSetChecks: List<FileSetCheck>
+        -listeners: List<AuditListener>
+        -filters: FilterSet
+        +process(files: List<File>): int
+        +addFileSetCheck(check: FileSetCheck)
+        +addListener(listener: AuditListener)
+    }
+    class TreeWalker extends AbstractFileSetCheck {
+        -checks: Map<Integer, Set<AbstractCheck>>
+        +process(file: File, lines: FileText)
+        -walk(ast: DetailAST, contents: FileContents)
+    }
+    class JavaParser {
+        +parse(contents: FileContents): DetailAST
+        +appendHiddenCommentNodes(root: DetailAST)
+    }
+    class Main {
+        +{static} main(args: String[])
+        -runCheckstyle(options: CliOptions): int
+    }
+    class DefaultLogger implements AuditListener {
+        -infoStream: PrintWriter
+        -errorStream: PrintWriter
+    }
+}
+
+package "com.puppycrawl.tools.checkstyle.checks.metrics" #87CEEB {
+    class CyclomaticComplexityCheck extends AbstractCheck {
+        -max: int = 10
+        +visitToken(ast: DetailAST)
+    }
+    class JavaNCSSCheck extends AbstractCheck {
+        -methodMaximum: int = 45
+        +visitToken(ast: DetailAST)
+    }
+    class NPathComplexityCheck extends AbstractCheck {
+        -max: int = 200
+    }
+    class ClassFanOutComplexityCheck extends AbstractCheck {
+        -max: int = 20
+    }
+}
+
+package "com.puppycrawl.tools.checkstyle.checks.sizes" #DDA0DD {
+    class LineLengthCheck extends AbstractFileSetCheck {
+        -max: int = 80
+        +processFiltered(file: File, lines: FileText)
+    }
+    class MethodLengthCheck extends AbstractCheck {
+        -max: int = 150
+        +visitToken(ast: DetailAST)
+    }
+    class FileLengthCheck extends AbstractFileSetCheck {
+        -max: int = 2000
+    }
+    class ParameterNumberCheck extends AbstractCheck {
+        -max: int = 7
+    }
+}
+
+' Relationships
+Main --> Checker : creates
+Checker --> TreeWalker : contains
+Checker --> DefaultLogger : notifies
+TreeWalker --> JavaParser : uses
+TreeWalker --> AbstractCheck : dispatches to
+CyclomaticComplexityCheck --|> AbstractCheck
+JavaNCSSCheck --|> AbstractCheck
+NPathComplexityCheck --|> AbstractCheck
+ClassFanOutComplexityCheck --|> AbstractCheck
+LineLengthCheck --|> AbstractFileSetCheck
+MethodLengthCheck --|> AbstractCheck
+FileLengthCheck --|> AbstractFileSetCheck
+ParameterNumberCheck --|> AbstractCheck
+
+note bottom of AbstractCheck
+  <b>Plugin Extension Point</b>
+  All 292 checks extend this class.
+  TreeWalker dispatches AST nodes
+  to registered check instances.
+end note
+
+note right of Checker
+  <b>VIOLATION detected:</b>
+  ExternalResourceHolder (in api)
+  imports Checker (in root engine)
+  — upward dependency!
+end note
+
+@enduml

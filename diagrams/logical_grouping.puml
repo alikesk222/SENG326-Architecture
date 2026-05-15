@@ -1,0 +1,78 @@
+@startuml Logical_Grouping
+!theme plain
+skinparam backgroundColor white
+skinparam componentStyle rectangle
+skinparam ArrowColor #333333
+
+title Checkstyle 13.2.0 — Logical Grouping of Components (Step 2.2)
+
+frame "Layer 1: CLI Entry" #FFDEAD {
+    [Main\n(picocli)] as MAIN
+}
+
+frame "Layer 2: Engine / Orchestration" #FFB6C1 {
+    [Checker\n(RootModule)] as CHECKER
+    [TreeWalker\n(FileSetCheck)] as TW
+    [JavaParser\n(ANTLR4)] as JP
+    [ConfigurationLoader] as CL
+    [PackageObjectFactory\n(reflection)] as POF
+}
+
+frame "Layer 3: API Contracts" #90EE90 {
+    interface "AbstractCheck" as AC
+    interface "AuditListener" as AL
+    interface "Configuration" as CFG
+    interface "FileSetCheck" as FSC
+    interface "Filter" as FLT
+}
+
+frame "Layer 4: Implementations" #87CEEB {
+    package "checks (292 classes)" {
+        [checks.metrics\n7 classes] as MET
+        [checks.sizes\n10 classes] as SIZ
+        [checks.coding\n62 classes] as COD
+        [checks.* others\n213 classes] as OTH
+    }
+    package "output" {
+        [DefaultLogger] as DL
+        [XMLLogger] as XL
+        [SarifLogger] as SL
+    }
+    package "filters" {
+        [filters\nfilefilters] as FILT
+    }
+}
+
+MAIN --> CHECKER : creates
+MAIN --> CL : uses
+CL --> POF : instantiates
+CHECKER --> TW : delegates
+CHECKER --> AL : notifies
+TW --> JP : parses with
+TW --> AC : dispatches AST to
+MET --|> AC : extends
+SIZ --|> AC : extends
+COD --|> AC : extends
+OTH --|> AC : extends
+DL --|> AL : implements
+XL --|> AL : implements
+SL --|> AL : implements
+FILT --|> FLT : implements
+
+note right of MET
+  <b>★ Task 2 target</b>
+  CyclomaticComplexity
+  JavaNCSS, NPath
+  ClassFanOut, CDAC
+  BooleanExpression
+end note
+
+note right of SIZ
+  <b>★ Task 2 target</b>
+  LineLength, MethodLength
+  FileLength, ParameterNumber
+  MethodCount, AnonInnerLength
+  ExecutableStatementCount
+end note
+
+@enduml

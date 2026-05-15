@@ -1,0 +1,20 @@
+digraph ClassCounts {
+    rankdir=LR;
+    node [shape=record, style=filled, fontname="Arial", fontsize=10];
+    graph [label="Checkstyle 13.2.0 — Class Count per Package\n(Source: jdeps analysis, 469 total Java files)", 
+           fontsize=14, labelloc=t];
+
+    checks_coding    [label="checks.coding    | 62 classes", fillcolor="#FF6B6B", width=6.2];
+    checks_indent    [label="checks.indentation| 37 classes", fillcolor="#FF8E53", width=3.7];
+    api              [label="api               | 33 classes", fillcolor="#FFAD33", width=3.3];
+    checks_javadoc   [label="checks.javadoc    | 31 classes", fillcolor="#FFD133", width=3.1];
+    checks_naming    [label="checks.naming     | 23 classes", fillcolor="#B8E04A", width=2.3];
+    checks_white     [label="checks.whitespace | 20 classes", fillcolor="#4AE054", width=2.0];
+    checks_imports   [label="checks.imports    | 19 classes", fillcolor="#4AD6E0", width=1.9];
+    checks_root      [label="checks (root)     | 18 classes", fillcolor="#4AA8E0", width=1.8];
+    utils            [label="utils             | 17 classes", fillcolor="#4A7AE0", width=1.7];
+    filters          [label="filters           | 17 classes", fillcolor="#6B4AE0", width=1.7];
+    root_engine      [label="root engine       | 44 classes", fillcolor="#E04ACA", width=4.4];
+    checks_metrics   [label="checks.metrics    |  7 classes ★", fillcolor="#90EE90", width=0.7];
+    checks_sizes     [label="checks.sizes      | 10 classes ★", fillcolor="#90EE90", width=1.0];
+}

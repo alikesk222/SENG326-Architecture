@@ -1,0 +1,195 @@
+diff --git a/src/main/java/com/puppycrawl/tools/checkstyle/checks/metrics/AbstractClassCouplingCheck.java b/src/main/java/com/puppycrawl/tools/checkstyle/checks/metrics/AbstractClassCouplingCheck.java
+index 3c91421e3c..4b176818ee 100644
+--- a/src/main/java/com/puppycrawl/tools/checkstyle/checks/metrics/AbstractClassCouplingCheck.java
++++ b/src/main/java/com/puppycrawl/tools/checkstyle/checks/metrics/AbstractClassCouplingCheck.java
+@@ -33,7 +33,7 @@ import java.util.TreeSet;
+ import java.util.function.Predicate;
+ import java.util.regex.Pattern;
+ 
+-import com.puppycrawl.tools.checkstyle.FileStatefulCheck;
++import com.puppycrawl.tools.checkstyle.api.FileStatefulCheck;
+ import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
+ import com.puppycrawl.tools.checkstyle.api.DetailAST;
+ import com.puppycrawl.tools.checkstyle.api.FullIdent;
+diff --git a/src/main/java/com/puppycrawl/tools/checkstyle/checks/metrics/BooleanExpressionComplexityCheck.java b/src/main/java/com/puppycrawl/tools/checkstyle/checks/metrics/BooleanExpressionComplexityCheck.java
+index 9daa3d09b3..5dd412c7e7 100644
+--- a/src/main/java/com/puppycrawl/tools/checkstyle/checks/metrics/BooleanExpressionComplexityCheck.java
++++ b/src/main/java/com/puppycrawl/tools/checkstyle/checks/metrics/BooleanExpressionComplexityCheck.java
+@@ -22,7 +22,7 @@ package com.puppycrawl.tools.checkstyle.checks.metrics;
+ import java.util.ArrayDeque;
+ import java.util.Deque;
+ 
+-import com.puppycrawl.tools.checkstyle.FileStatefulCheck;
++import com.puppycrawl.tools.checkstyle.api.FileStatefulCheck;
+ import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
+ import com.puppycrawl.tools.checkstyle.api.DetailAST;
+ import com.puppycrawl.tools.checkstyle.api.TokenTypes;
+diff --git a/src/main/java/com/puppycrawl/tools/checkstyle/checks/metrics/CyclomaticComplexityCheck.java b/src/main/java/com/puppycrawl/tools/checkstyle/checks/metrics/CyclomaticComplexityCheck.java
+index a65402767c..e2a210ebdc 100644
+--- a/src/main/java/com/puppycrawl/tools/checkstyle/checks/metrics/CyclomaticComplexityCheck.java
++++ b/src/main/java/com/puppycrawl/tools/checkstyle/checks/metrics/CyclomaticComplexityCheck.java
+@@ -23,7 +23,7 @@ import java.math.BigInteger;
+ import java.util.ArrayDeque;
+ import java.util.Deque;
+ 
+-import com.puppycrawl.tools.checkstyle.FileStatefulCheck;
++import com.puppycrawl.tools.checkstyle.api.FileStatefulCheck;
+ import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
+ import com.puppycrawl.tools.checkstyle.api.DetailAST;
+ import com.puppycrawl.tools.checkstyle.api.TokenTypes;
+diff --git a/src/main/java/com/puppycrawl/tools/checkstyle/checks/metrics/JavaNCSSCheck.java b/src/main/java/com/puppycrawl/tools/checkstyle/checks/metrics/JavaNCSSCheck.java
+index d2a383f034..1ab9d4777b 100644
+--- a/src/main/java/com/puppycrawl/tools/checkstyle/checks/metrics/JavaNCSSCheck.java
++++ b/src/main/java/com/puppycrawl/tools/checkstyle/checks/metrics/JavaNCSSCheck.java
+@@ -22,7 +22,7 @@ package com.puppycrawl.tools.checkstyle.checks.metrics;
+ import java.util.ArrayDeque;
+ import java.util.Deque;
+ 
+-import com.puppycrawl.tools.checkstyle.FileStatefulCheck;
++import com.puppycrawl.tools.checkstyle.api.FileStatefulCheck;
+ import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
+ import com.puppycrawl.tools.checkstyle.api.DetailAST;
+ import com.puppycrawl.tools.checkstyle.api.TokenTypes;
+diff --git a/src/main/java/com/puppycrawl/tools/checkstyle/checks/metrics/NPathComplexityCheck.java b/src/main/java/com/puppycrawl/tools/checkstyle/checks/metrics/NPathComplexityCheck.java
+index 19c97bb0e7..ba063dc4c2 100644
+--- a/src/main/java/com/puppycrawl/tools/checkstyle/checks/metrics/NPathComplexityCheck.java
++++ b/src/main/java/com/puppycrawl/tools/checkstyle/checks/metrics/NPathComplexityCheck.java
+@@ -23,7 +23,7 @@ import java.math.BigInteger;
+ import java.util.ArrayDeque;
+ import java.util.Deque;
+ 
+-import com.puppycrawl.tools.checkstyle.FileStatefulCheck;
++import com.puppycrawl.tools.checkstyle.api.FileStatefulCheck;
+ import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
+ import com.puppycrawl.tools.checkstyle.api.DetailAST;
+ import com.puppycrawl.tools.checkstyle.api.TokenTypes;
+diff --git a/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/AnonInnerLengthCheck.java b/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/AnonInnerLengthCheck.java
+index 264571830f..75d2a71056 100644
+--- a/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/AnonInnerLengthCheck.java
++++ b/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/AnonInnerLengthCheck.java
+@@ -19,7 +19,7 @@
+ 
+ package com.puppycrawl.tools.checkstyle.checks.sizes;
+ 
+-import com.puppycrawl.tools.checkstyle.StatelessCheck;
++import com.puppycrawl.tools.checkstyle.api.StatelessCheck;
+ import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
+ import com.puppycrawl.tools.checkstyle.api.DetailAST;
+ import com.puppycrawl.tools.checkstyle.api.TokenTypes;
+diff --git a/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/ExecutableStatementCountCheck.java b/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/ExecutableStatementCountCheck.java
+index 971e4265a2..6fc0dd1fdb 100644
+--- a/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/ExecutableStatementCountCheck.java
++++ b/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/ExecutableStatementCountCheck.java
+@@ -22,7 +22,7 @@ package com.puppycrawl.tools.checkstyle.checks.sizes;
+ import java.util.ArrayDeque;
+ import java.util.Deque;
+ 
+-import com.puppycrawl.tools.checkstyle.FileStatefulCheck;
++import com.puppycrawl.tools.checkstyle.api.FileStatefulCheck;
+ import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
+ import com.puppycrawl.tools.checkstyle.api.DetailAST;
+ import com.puppycrawl.tools.checkstyle.api.TokenTypes;
+diff --git a/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/FileLengthCheck.java b/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/FileLengthCheck.java
+index 000492f00e..c32d4133d8 100644
+--- a/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/FileLengthCheck.java
++++ b/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/FileLengthCheck.java
+@@ -21,7 +21,7 @@ package com.puppycrawl.tools.checkstyle.checks.sizes;
+ 
+ import java.io.File;
+ 
+-import com.puppycrawl.tools.checkstyle.StatelessCheck;
++import com.puppycrawl.tools.checkstyle.api.StatelessCheck;
+ import com.puppycrawl.tools.checkstyle.api.AbstractFileSetCheck;
+ import com.puppycrawl.tools.checkstyle.api.FileText;
+ 
+diff --git a/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/LambdaBodyLengthCheck.java b/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/LambdaBodyLengthCheck.java
+index 13b1d02698..b23aac4361 100644
+--- a/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/LambdaBodyLengthCheck.java
++++ b/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/LambdaBodyLengthCheck.java
+@@ -19,7 +19,7 @@
+ 
+ package com.puppycrawl.tools.checkstyle.checks.sizes;
+ 
+-import com.puppycrawl.tools.checkstyle.StatelessCheck;
++import com.puppycrawl.tools.checkstyle.api.StatelessCheck;
+ import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
+ import com.puppycrawl.tools.checkstyle.api.DetailAST;
+ import com.puppycrawl.tools.checkstyle.api.TokenTypes;
+diff --git a/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/LineLengthCheck.java b/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/LineLengthCheck.java
+index df3540b332..15e28ad7a5 100644
+--- a/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/LineLengthCheck.java
++++ b/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/LineLengthCheck.java
+@@ -22,7 +22,7 @@ package com.puppycrawl.tools.checkstyle.checks.sizes;
+ import java.io.File;
+ import java.util.regex.Pattern;
+ 
+-import com.puppycrawl.tools.checkstyle.StatelessCheck;
++import com.puppycrawl.tools.checkstyle.api.StatelessCheck;
+ import com.puppycrawl.tools.checkstyle.api.AbstractFileSetCheck;
+ import com.puppycrawl.tools.checkstyle.api.FileText;
+ import com.puppycrawl.tools.checkstyle.utils.CommonUtil;
+diff --git a/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/MethodCountCheck.java b/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/MethodCountCheck.java
+index 598d641707..0523a53106 100644
+--- a/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/MethodCountCheck.java
++++ b/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/MethodCountCheck.java
+@@ -24,7 +24,7 @@ import java.util.Deque;
+ import java.util.EnumMap;
+ import java.util.Map;
+ 
+-import com.puppycrawl.tools.checkstyle.FileStatefulCheck;
++import com.puppycrawl.tools.checkstyle.api.FileStatefulCheck;
+ import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
+ import com.puppycrawl.tools.checkstyle.api.DetailAST;
+ import com.puppycrawl.tools.checkstyle.api.Scope;
+diff --git a/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/MethodLengthCheck.java b/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/MethodLengthCheck.java
+index a535d861bb..c82a0ccccf 100644
+--- a/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/MethodLengthCheck.java
++++ b/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/MethodLengthCheck.java
+@@ -25,7 +25,7 @@ import java.util.Deque;
+ import java.util.Objects;
+ import java.util.stream.Stream;
+ 
+-import com.puppycrawl.tools.checkstyle.StatelessCheck;
++import com.puppycrawl.tools.checkstyle.api.StatelessCheck;
+ import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
+ import com.puppycrawl.tools.checkstyle.api.DetailAST;
+ import com.puppycrawl.tools.checkstyle.api.TokenTypes;
+diff --git a/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/OuterTypeNumberCheck.java b/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/OuterTypeNumberCheck.java
+index a8209c7b3f..230c6f899a 100644
+--- a/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/OuterTypeNumberCheck.java
++++ b/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/OuterTypeNumberCheck.java
+@@ -19,7 +19,7 @@
+ 
+ package com.puppycrawl.tools.checkstyle.checks.sizes;
+ 
+-import com.puppycrawl.tools.checkstyle.FileStatefulCheck;
++import com.puppycrawl.tools.checkstyle.api.FileStatefulCheck;
+ import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
+ import com.puppycrawl.tools.checkstyle.api.DetailAST;
+ import com.puppycrawl.tools.checkstyle.api.TokenTypes;
+diff --git a/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/ParameterNumberCheck.java b/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/ParameterNumberCheck.java
+index 8ceaee4477..c57e5c505d 100644
+--- a/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/ParameterNumberCheck.java
++++ b/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/ParameterNumberCheck.java
+@@ -22,7 +22,7 @@ package com.puppycrawl.tools.checkstyle.checks.sizes;
+ import java.util.Collections;
+ import java.util.Set;
+ 
+-import com.puppycrawl.tools.checkstyle.StatelessCheck;
++import com.puppycrawl.tools.checkstyle.api.StatelessCheck;
+ import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
+ import com.puppycrawl.tools.checkstyle.api.DetailAST;
+ import com.puppycrawl.tools.checkstyle.api.TokenTypes;
+diff --git a/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/RecordComponentNumberCheck.java b/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/RecordComponentNumberCheck.java
+index 767e876509..74ff6cf309 100644
+--- a/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/RecordComponentNumberCheck.java
++++ b/src/main/java/com/puppycrawl/tools/checkstyle/checks/sizes/RecordComponentNumberCheck.java
+@@ -21,7 +21,7 @@ package com.puppycrawl.tools.checkstyle.checks.sizes;
+ 
+ import java.util.Arrays;
+ 
+-import com.puppycrawl.tools.checkstyle.StatelessCheck;
++import com.puppycrawl.tools.checkstyle.api.StatelessCheck;
+ import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
+ import com.puppycrawl.tools.checkstyle.api.DetailAST;
+ import com.puppycrawl.tools.checkstyle.api.TokenTypes;

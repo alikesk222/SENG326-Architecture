@@ -1,0 +1,6 @@
+﻿"Project","GitHub","FileCount","Run1_ms","Run2_ms","Run3_ms","Mean_ms","StdDev_ms","CI95_ms"
+"Google Gson 2.10.1","https://github.com/google/gson","81","5129,2","4927,4","5013,9","5023,5","101,2","251,5"
+"Apache Commons IO 2.15.1","https://github.com/apache/commons-io","251","7793,9","8262,3","7759,3","7938,5","281","698,1"
+"Apache Commons Lang3 3.14.0","https://github.com/apache/commons-lang","246","14240,8","13220,9","14052,3","13838","542,7","1348,2"
+"Checkstyle 13.2.0","https://github.com/checkstyle/checkstyle","469","11981,6","12129,8","11528,8","11880,1","313,1","777,8"
+"Jackson Databind 2.17.0","https://github.com/FasterXML/jackson-databind","475","23788,6","23418,4","23792,1","23666,4","214,7","533,5"

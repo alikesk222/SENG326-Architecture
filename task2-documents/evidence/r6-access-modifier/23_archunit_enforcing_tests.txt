@@ -1,0 +1,109 @@
+[INFO] Scanning for projects...
+[INFO] Inspecting build with total of 1 modules
+[INFO] Installing Central Publishing features
+[INFO] 
+[INFO] ------------------< com.puppycrawl.tools:checkstyle >-------------------
+[INFO] Building checkstyle 13.2.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- tidy:1.4.0:check (validate) @ checkstyle ---
+[INFO] 
+[INFO] --- enforcer:3.6.2:enforce (enforce-maven) @ checkstyle ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] 
+[INFO] --- enforcer:3.6.2:enforce (enforce-versions) @ checkstyle ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Rule 2: org.apache.maven.enforcer.rules.dependency.DependencyConvergence passed
+[INFO] 
+[INFO] --- xml:1.2.1:check-format (default) @ checkstyle ---
+[INFO] 
+[INFO] --- antlr4:4.13.2:antlr4 (default) @ checkstyle ---
+[INFO] No grammars to process
+[INFO] ANTLR 4: Processing source directory /Users/aldn/Desktop/architecture/checkstyle-13.2.0/src/main/resources
+[INFO] 
+[INFO] --- build-helper:3.6.1:add-source (add-source) @ checkstyle ---
+[INFO] Source directory: /Users/aldn/Desktop/architecture/checkstyle-13.2.0/target/generated-sources/antlr added.
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ checkstyle ---
+[INFO] Copying 405 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- build-helper:3.6.1:add-test-source (add-test-source) @ checkstyle ---
+[INFO] Skipping plugin execution!
+[INFO] 
+[INFO] --- build-helper:3.6.1:add-test-source (add-it-test-source) @ checkstyle ---
+[INFO] Test Source directory: /Users/aldn/Desktop/architecture/checkstyle-13.2.0/src/it/java added.
+[INFO] 
+[INFO] --- build-helper:3.6.1:add-test-source (add-it-test-resource) @ checkstyle ---
+[INFO] Skipping plugin execution!
+[INFO] 
+[INFO] --- build-helper:3.6.1:add-test-source (add-xdocs-examples-source) @ checkstyle ---
+[INFO] Test Source directory: /Users/aldn/Desktop/architecture/checkstyle-13.2.0/src/xdocs-examples/java added.
+[INFO] 
+[INFO] --- build-helper:3.6.1:add-test-source (add-xdocs-examples-resource) @ checkstyle ---
+[INFO] Skipping plugin execution!
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ checkstyle ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- plexus-component-metadata:2.2.0:generate-metadata (default) @ checkstyle ---
+[INFO] Discovered 10 component descriptor(s)
+[INFO] 
+[INFO] --- exec:3.6.3:java (default) @ checkstyle ---
+[INFO] 
+[INFO] --- resources:3.4.0:testResources (default-testResources) @ checkstyle ---
+[INFO] Copying 3350 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ checkstyle ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jacoco:0.8.14:instrument (default-instrument) @ checkstyle ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ checkstyle ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.puppycrawl.tools.checkstyle.internal.SENG326LayeredArchitectureTest
+=== SENG326-06 VIOLATION REPORT (V2: api -> utils) ===
+Total violations: 0
+=== END VIOLATION REPORT ===
+=== SENG326-11 VIOLATION REPORT (sizes -> root) ===
+Total violations: 0
+=== END VIOLATION REPORT ===
+=== SENG326-07 VIOLATION REPORT (V4: utils -> checks) ===
+Total violations: 13
+  VIOLATION: Method <com.puppycrawl.tools.checkstyle.utils.JavadocUtil.getJavadocTags(com.puppycrawl.tools.checkstyle.api.TextBlock, com.puppycrawl.tools.checkstyle.utils.JavadocUtil$JavadocTagType)> calls constructor <com.puppycrawl.tools.checkstyle.checks.javadoc.InvalidJavadocTag.<init>(int, int, java.lang.String)> in (JavadocUtil.java:127)
+  VIOLATION: Method <com.puppycrawl.tools.checkstyle.utils.JavadocUtil.getJavadocTags(com.puppycrawl.tools.checkstyle.api.TextBlock, com.puppycrawl.tools.checkstyle.utils.JavadocUtil$JavadocTagType)> calls constructor <com.puppycrawl.tools.checkstyle.checks.javadoc.JavadocTag.<init>(int, int, java.lang.String, java.lang.String)> in (JavadocUtil.java:124)
+  VIOLATION: Method <com.puppycrawl.tools.checkstyle.utils.JavadocUtil.getJavadocTags(com.puppycrawl.tools.checkstyle.api.TextBlock, com.puppycrawl.tools.checkstyle.utils.JavadocUtil$JavadocTagType)> calls constructor <com.puppycrawl.tools.checkstyle.checks.javadoc.JavadocTags.<init>(java.util.Collection, java.util.Collection)> in (JavadocUtil.java:131)
+  VIOLATION: Method <com.puppycrawl.tools.checkstyle.utils.JavadocUtil.getJavadocTags(com.puppycrawl.tools.checkstyle.api.TextBlock, com.puppycrawl.tools.checkstyle.utils.JavadocUtil$JavadocTagType)> calls method <com.puppycrawl.tools.checkstyle.checks.javadoc.JavadocTagInfo.isValidName(java.lang.String)> in (JavadocUtil.java:122)
+  VIOLATION: Method <com.puppycrawl.tools.checkstyle.utils.JavadocUtil.getJavadocTags(com.puppycrawl.tools.checkstyle.api.TextBlock, com.puppycrawl.tools.checkstyle.utils.JavadocUtil$JavadocTagType)> calls method <com.puppycrawl.tools.checkstyle.checks.javadoc.utils.BlockTagUtil.extractBlockTags([Ljava.lang.String;)> in (JavadocUtil.java:103)
+  VIOLATION: Method <com.puppycrawl.tools.checkstyle.utils.JavadocUtil.getJavadocTags(com.puppycrawl.tools.checkstyle.api.TextBlock, com.puppycrawl.tools.checkstyle.utils.JavadocUtil$JavadocTagType)> calls method <com.puppycrawl.tools.checkstyle.checks.javadoc.utils.InlineTagUtil.extractInlineTags([Ljava.lang.String;)> in (JavadocUtil.java:108)
+  VIOLATION: Method <com.puppycrawl.tools.checkstyle.utils.JavadocUtil.getJavadocTags(com.puppycrawl.tools.checkstyle.api.TextBlock, com.puppycrawl.tools.checkstyle.utils.JavadocUtil$JavadocTagType)> calls method <com.puppycrawl.tools.checkstyle.checks.javadoc.utils.TagInfo.getName()> in (JavadocUtil.java:122)
+  VIOLATION: Method <com.puppycrawl.tools.checkstyle.utils.JavadocUtil.getJavadocTags(com.puppycrawl.tools.checkstyle.api.TextBlock, com.puppycrawl.tools.checkstyle.utils.JavadocUtil$JavadocTagType)> calls method <com.puppycrawl.tools.checkstyle.checks.javadoc.utils.TagInfo.getName()> in (JavadocUtil.java:124)
+  VIOLATION: Method <com.puppycrawl.tools.checkstyle.utils.JavadocUtil.getJavadocTags(com.puppycrawl.tools.checkstyle.api.TextBlock, com.puppycrawl.tools.checkstyle.utils.JavadocUtil$JavadocTagType)> calls method <com.puppycrawl.tools.checkstyle.checks.javadoc.utils.TagInfo.getName()> in (JavadocUtil.java:127)
+  VIOLATION: Method <com.puppycrawl.tools.checkstyle.utils.JavadocUtil.getJavadocTags(com.puppycrawl.tools.checkstyle.api.TextBlock, com.puppycrawl.tools.checkstyle.utils.JavadocUtil$JavadocTagType)> calls method <com.puppycrawl.tools.checkstyle.checks.javadoc.utils.TagInfo.getPosition()> in (JavadocUtil.java:115)
+  VIOLATION: Method <com.puppycrawl.tools.checkstyle.utils.JavadocUtil.getJavadocTags(com.puppycrawl.tools.checkstyle.api.TextBlock, com.puppycrawl.tools.checkstyle.utils.JavadocUtil$JavadocTagType)> calls method <com.puppycrawl.tools.checkstyle.checks.javadoc.utils.TagInfo.getPosition()> in (JavadocUtil.java:120)
+  VIOLATION: Method <com.puppycrawl.tools.checkstyle.utils.JavadocUtil.getJavadocTags(com.puppycrawl.tools.checkstyle.api.TextBlock, com.puppycrawl.tools.checkstyle.utils.JavadocUtil$JavadocTagType)> calls method <com.puppycrawl.tools.checkstyle.checks.javadoc.utils.TagInfo.getValue()> in (JavadocUtil.java:124)
+  VIOLATION: Method <com.puppycrawl.tools.checkstyle.utils.JavadocUtil.getJavadocTags(com.puppycrawl.tools.checkstyle.api.TextBlock, com.puppycrawl.tools.checkstyle.utils.JavadocUtil$JavadocTagType)> has return type <com.puppycrawl.tools.checkstyle.checks.javadoc.JavadocTags> in (JavadocUtil.java:0)
+=== END VIOLATION REPORT ===
+=== SENG326-10 VIOLATION REPORT (metrics -> root) ===
+Total violations: 0
+=== END VIOLATION REPORT ===
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.580 s -- in com.puppycrawl.tools.checkstyle.internal.SENG326LayeredArchitectureTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- xml:1.2.1:validate (default) @ checkstyle ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.499 s
+[INFO] Finished at: 2026-05-01T22:20:47+03:00
+[INFO] ------------------------------------------------------------------------

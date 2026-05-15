@@ -1,0 +1,57 @@
+@startuml Pipe_and_Filter_Primary
+!theme plain
+skinparam backgroundColor white
+skinparam ArrowColor #333333
+
+title Checkstyle 13.2.0 — Primary Architecture: Pipe-and-Filter
+
+rectangle "INPUT" as IN #LightYellow {
+  artifact "Java Source Files\n(.java)" as SRC
+  artifact "XML Config\n(google_checks.xml)" as CFG
+}
+
+rectangle "PIPELINE" {
+  rectangle "Filter 1\nConfigurationLoader" as F1 #FFD700 {
+    note right: Reads XML config\nInstantiates check modules\nvia PackageObjectFactory
+  }
+  rectangle "Filter 2\nChecker" as F2 #FFA500 {
+    note right: Iterates over files\nApplies FileSetChecks\nDispatch AuditEvents
+  }
+  rectangle "Filter 3\nJavaParser (ANTLR4)" as F3 #FF8C00 {
+    note right: Lexes + parses Java\nBuilds DetailAST tree\nTokenizes source
+  }
+  rectangle "Filter 4\nTreeWalker" as F4 #FF6347 {
+    note right: Traverses AST nodes\nDispatches to checks\nCollects violations
+  }
+  rectangle "Filter 5\nAbstractCheck[292]" as F5 #DC143C {
+    note right: Each check is independent\nStateless (no shared state)\nVisits AST nodes
+  }
+}
+
+rectangle "OUTPUT" as OUT #LightGreen {
+  artifact "Violations\nReport" as RPT
+  rectangle "AuditListener" as AL #98FB98 {
+    artifact "DefaultLogger\n(stdout)" as L1
+    artifact "XMLLogger\n(.xml)" as L2
+    artifact "SarifLogger\n(.sarif)" as L3
+  }
+}
+
+SRC --> F1 : raw files
+CFG --> F1 : config XML
+F1 --> F2 : configured Checker
+F2 --> F3 : file content
+F3 --> F4 : DetailAST
+F4 --> F5 : AST nodes (tokens)
+F5 --> AL : Violation events
+AL --> RPT
+
+note bottom
+  Evidence for Pipe-and-Filter:
+  • Each stage transforms and passes data to the next
+  • @StatelessCheck annotation: filters hold no cross-file state
+  • TreeWalker.walk() dispatches tokens sequentially to all checks
+  • Checks are independent — removing one doesn't affect others
+end note
+
+@enduml

@@ -1,0 +1,191 @@
+2026-03-08 11:54:23.374+0000 WARN [o.n.k.c.Config] WARNING! Deprecated configuration options used. See manual for details
+2026-03-08 11:54:23.374+0000 WARN [o.n.k.c.Config] dbms.allow_format_migration has been replaced with dbms.allow_upgrade.
+2026-03-08 11:54:23.375+0000 WARN [o.n.k.i.JvmChecker] You are using an unsupported version of the Java runtime. Please use Oracle(R) Java(TM) Runtime Environment 8 or 11, OpenJDK(TM) 8 or 11 or IBM J9.
+2026-03-08 11:54:23.401+0000 WARN [o.n.i.p.PageCache] The dbms.memory.pagecache.size setting has not been configured. It is recommended that this setting is always explicitly configured, to ensure the system has a balanced configuration. Until then, a computed heuristic value of 6442450944 bytes will be used instead. Run `neo4j-admin memrec` for memory configuration suggestions.
+2026-03-08 11:54:23.622+0000 INFO [o.n.g.f.m.e.CommunityEditionModule] No locking implementation specified, defaulting to 'community'
+2026-03-08 11:54:23.695+0000 INFO [o.n.g.f.GraphDatabaseFacadeFactory] Creating 'store' database.
+2026-03-08 11:54:23.713+0000 INFO [o.n.k.a.DatabaseAvailabilityGuard] Requirement `Database available` makes database store unavailable.
+2026-03-08 11:54:23.713+0000 INFO [o.n.k.a.DatabaseAvailabilityGuard] Database store is unavailable.
+2026-03-08 11:54:23.723+0000 INFO [o.n.i.d.DiagnosticsManager] --- INITIALIZED diagnostics START ---
+2026-03-08 11:54:23.723+0000 INFO [o.n.i.d.DiagnosticsManager] Neo4j Kernel properties:
+2026-03-08 11:54:23.723+0000 INFO [o.n.i.d.DiagnosticsManager] dbms.active_database=store
+2026-03-08 11:54:23.723+0000 INFO [o.n.i.d.DiagnosticsManager] dbms.connector.bolt.listen_address=localhost:7687
+2026-03-08 11:54:23.723+0000 INFO [o.n.i.d.DiagnosticsManager] unsupported.dbms.directories.neo4j_home=/Users/aldn/Desktop/adsız klasör 2/checkstyle-13.2.0/jqassistant
+2026-03-08 11:54:23.723+0000 INFO [o.n.i.d.DiagnosticsManager] dbms.tx_log.rotation.size=50M
+2026-03-08 11:54:23.723+0000 INFO [o.n.i.d.DiagnosticsManager] unsupported.dbms.directories.databases.root=/Users/aldn/Desktop/adsız klasör 2/checkstyle-13.2.0/jqassistant
+2026-03-08 11:54:23.723+0000 INFO [o.n.i.d.DiagnosticsManager] unsupported.dbms.ephemeral=false
+2026-03-08 11:54:23.723+0000 INFO [o.n.i.d.DiagnosticsManager] dbms.allow_upgrade=true
+2026-03-08 11:54:23.723+0000 INFO [o.n.i.d.DiagnosticsManager] unsupported.dbms.edition=community
+2026-03-08 11:54:23.723+0000 INFO [o.n.i.d.DiagnosticsManager] keep_logical_logs=false
+2026-03-08 11:54:23.723+0000 INFO [o.n.i.d.DiagnosticsManager] allow_store_upgrade=true
+2026-03-08 11:54:23.723+0000 INFO [o.n.i.d.DiagnosticsManager] dbms.connector.bolt.enabled=false
+2026-03-08 11:54:23.723+0000 INFO [o.n.i.d.DiagnosticsManager] dbms.tx_log.rotation.retention_policy=false
+2026-03-08 11:54:23.723+0000 INFO [o.n.i.d.DiagnosticsManager] dbms.security.procedures.unrestricted=*
+2026-03-08 11:54:23.723+0000 INFO [o.n.i.d.DiagnosticsManager] Diagnostics providers:
+2026-03-08 11:54:23.723+0000 INFO [o.n.i.d.DiagnosticsManager] org.neo4j.kernel.configuration.Config
+2026-03-08 11:54:23.723+0000 INFO [o.n.i.d.DiagnosticsManager] org.neo4j.internal.diagnostics.DiagnosticsManager
+2026-03-08 11:54:23.724+0000 INFO [o.n.i.d.DiagnosticsManager] SYSTEM_MEMORY
+2026-03-08 11:54:23.724+0000 INFO [o.n.i.d.DiagnosticsManager] JAVA_MEMORY
+2026-03-08 11:54:23.724+0000 INFO [o.n.i.d.DiagnosticsManager] OPERATING_SYSTEM
+2026-03-08 11:54:23.724+0000 INFO [o.n.i.d.DiagnosticsManager] JAVA_VIRTUAL_MACHINE
+2026-03-08 11:54:23.724+0000 INFO [o.n.i.d.DiagnosticsManager] CLASSPATH
+2026-03-08 11:54:23.724+0000 INFO [o.n.i.d.DiagnosticsManager] LIBRARY_PATH
+2026-03-08 11:54:23.724+0000 INFO [o.n.i.d.DiagnosticsManager] SYSTEM_PROPERTIES
+2026-03-08 11:54:23.724+0000 INFO [o.n.i.d.DiagnosticsManager] TIMEZONE_DATABASE
+2026-03-08 11:54:23.724+0000 INFO [o.n.i.d.DiagnosticsManager] NETWORK
+2026-03-08 11:54:23.724+0000 INFO [o.n.i.d.DiagnosticsManager] System memory information:
+2026-03-08 11:54:23.725+0000 INFO [o.n.i.d.DiagnosticsManager] Total Physical memory: 16.00 GB
+2026-03-08 11:54:23.726+0000 INFO [o.n.i.d.DiagnosticsManager] Free Physical memory: 131.27 MB
+2026-03-08 11:54:23.727+0000 INFO [o.n.i.d.DiagnosticsManager] Committed virtual memory: 421.15 GB
+2026-03-08 11:54:23.729+0000 INFO [o.n.i.d.DiagnosticsManager] Total swap space: 0.00 B
+2026-03-08 11:54:23.730+0000 INFO [o.n.i.d.DiagnosticsManager] Free swap space: 0.00 B
+2026-03-08 11:54:23.730+0000 INFO [o.n.i.d.DiagnosticsManager] JVM memory information:
+2026-03-08 11:54:23.730+0000 INFO [o.n.i.d.DiagnosticsManager] Free  memory: 63.26 MB
+2026-03-08 11:54:23.730+0000 INFO [o.n.i.d.DiagnosticsManager] Total memory: 100.00 MB
+2026-03-08 11:54:23.730+0000 INFO [o.n.i.d.DiagnosticsManager] Max   memory: 4.00 GB
+2026-03-08 11:54:23.735+0000 INFO [o.n.i.d.DiagnosticsManager] Garbage Collector: G1 Young Generation: [G1 Eden Space, G1 Survivor Space, G1 Old Gen]
+2026-03-08 11:54:23.735+0000 INFO [o.n.i.d.DiagnosticsManager] Garbage Collector: G1 Concurrent GC: [G1 Old Gen]
+2026-03-08 11:54:23.735+0000 INFO [o.n.i.d.DiagnosticsManager] Garbage Collector: G1 Old Generation: [G1 Eden Space, G1 Survivor Space, G1 Old Gen]
+2026-03-08 11:54:23.737+0000 INFO [o.n.i.d.DiagnosticsManager] Memory Pool: CodeHeap 'non-nmethods' (Non-heap memory): committed=2.44 MB, used=1.46 MB, max=5.58 MB, threshold=0.00 B
+2026-03-08 11:54:23.737+0000 INFO [o.n.i.d.DiagnosticsManager] Memory Pool: Metaspace (Non-heap memory): committed=31.75 MB, used=31.45 MB, max=-1.00 B, threshold=0.00 B
+2026-03-08 11:54:23.737+0000 INFO [o.n.i.d.DiagnosticsManager] Memory Pool: CodeHeap 'profiled nmethods' (Non-heap memory): committed=7.69 MB, used=7.65 MB, max=117.20 MB, threshold=0.00 B
+2026-03-08 11:54:23.737+0000 INFO [o.n.i.d.DiagnosticsManager] Memory Pool: Compressed Class Space (Non-heap memory): committed=3.75 MB, used=3.62 MB, max=1.00 GB, threshold=0.00 B
+2026-03-08 11:54:23.737+0000 INFO [o.n.i.d.DiagnosticsManager] Memory Pool: G1 Eden Space (Heap memory): committed=44.00 MB, used=4.00 MB, max=-1.00 B, threshold=?
+2026-03-08 11:54:23.738+0000 INFO [o.n.i.d.DiagnosticsManager] Memory Pool: G1 Old Gen (Heap memory): committed=48.00 MB, used=22.74 MB, max=4.00 GB, threshold=0.00 B
+2026-03-08 11:54:23.738+0000 INFO [o.n.i.d.DiagnosticsManager] Memory Pool: G1 Survivor Space (Heap memory): committed=8.00 MB, used=8.00 MB, max=-1.00 B, threshold=?
+2026-03-08 11:54:23.738+0000 INFO [o.n.i.d.DiagnosticsManager] Memory Pool: CodeHeap 'non-profiled nmethods' (Non-heap memory): committed=2.44 MB, used=1.29 MB, max=117.22 MB, threshold=0.00 B
+2026-03-08 11:54:23.738+0000 INFO [o.n.i.d.DiagnosticsManager] Operating system information:
+2026-03-08 11:54:23.739+0000 INFO [o.n.i.d.DiagnosticsManager] Operating System: Mac OS X; version: 26.3.1; arch: aarch64; cpus: 8
+2026-03-08 11:54:23.741+0000 INFO [o.n.i.d.DiagnosticsManager] Max number of file descriptors: 2147483647
+2026-03-08 11:54:23.742+0000 INFO [o.n.i.d.DiagnosticsManager] Number of open file descriptors: 308
+2026-03-08 11:54:23.757+0000 INFO [o.n.i.d.DiagnosticsManager] Process id: 8656@alaaddin-MacBook-Pro.local
+2026-03-08 11:54:23.758+0000 INFO [o.n.i.d.DiagnosticsManager] Byte order: LITTLE_ENDIAN
+2026-03-08 11:54:23.758+0000 INFO [o.n.i.d.DiagnosticsManager] Local timezone: Europe/Istanbul
+2026-03-08 11:54:23.758+0000 INFO [o.n.i.d.DiagnosticsManager] JVM information:
+2026-03-08 11:54:23.758+0000 INFO [o.n.i.d.DiagnosticsManager] VM Name: OpenJDK 64-Bit Server VM
+2026-03-08 11:54:23.758+0000 INFO [o.n.i.d.DiagnosticsManager] VM Vendor: Eclipse Adoptium
+2026-03-08 11:54:23.758+0000 INFO [o.n.i.d.DiagnosticsManager] VM Version: 21.0.5+11-LTS
+2026-03-08 11:54:23.758+0000 INFO [o.n.i.d.DiagnosticsManager] JIT compiler: HotSpot 64-Bit Tiered Compilers
+2026-03-08 11:54:23.759+0000 INFO [o.n.i.d.DiagnosticsManager] VM Arguments: []
+2026-03-08 11:54:23.759+0000 INFO [o.n.i.d.DiagnosticsManager] Java classpath:
+2026-03-08 11:54:23.759+0000 INFO [o.n.i.d.DiagnosticsManager]  [classpath] /Users/aldn/Desktop/adsız klasör 2/jqassistant/jqassistant-commandline-neo4jv3-1.11.1/lib/com.buschmais.jqassistant.cli-jqassistant-commandline-neo4jv3-1.11.1.jar
+2026-03-08 11:54:23.759+0000 INFO [o.n.i.d.DiagnosticsManager] Library path:
+2026-03-08 11:54:23.759+0000 INFO [o.n.i.d.DiagnosticsManager] /Users/aldn/Library/Java/Extensions
+2026-03-08 11:54:23.759+0000 INFO [o.n.i.d.DiagnosticsManager] /Library/Java/Extensions
+2026-03-08 11:54:23.759+0000 INFO [o.n.i.d.DiagnosticsManager] /Network/Library/Java/Extensions
+2026-03-08 11:54:23.759+0000 INFO [o.n.i.d.DiagnosticsManager] /System/Library/Java/Extensions
+2026-03-08 11:54:23.759+0000 INFO [o.n.i.d.DiagnosticsManager] /usr/lib/java
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] /Users/aldn/Desktop/adsız klasör 2/checkstyle-13.2.0
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] System.properties:
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] sun.jnu.encoding = UTF-8
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] sun.awt.enableExtraMouseButtons = true
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] sun.arch.data.model = 64
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] user.timezone = Europe/Istanbul
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] sun.java.launcher = SUN_STANDARD
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] user.country = TR
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] sun.boot.library.path = /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/lib
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] sun.java.command = /Users/aldn/Desktop/adsız klasör 2/jqassistant/jqassistant-commandline-neo4jv3-1.11.1/lib/com.buschmais.jqassistant.cli-jqassistant-commandline-neo4jv3-1.11.1.jar scan -f /Users/aldn/Desktop/adsız klasör 2/checkstyle-13.2.0/target/checkstyle-13.2.0.jar
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] http.nonProxyHosts = local|*.local|169.254/16|*.169.254/16
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] jdk.debug = release
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] sun.cpu.endian = little
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] user.home = /Users/aldn
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] user.language = tr
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] file.separator = /
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] apple.awt.application.name = Main
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] sun.management.compiler = HotSpot 64-Bit Tiered Compilers
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] ftp.nonProxyHosts = local|*.local|169.254/16|*.169.254/16
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] user.name = aldn
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] stdout.encoding = UTF-8
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] path.separator = :
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] file.encoding = UTF-8
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] user.dir = /Users/aldn/Desktop/adsız klasör 2/checkstyle-13.2.0
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] native.encoding = UTF-8
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] stderr.encoding = UTF-8
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] sun.io.unicode.encoding = UnicodeBig
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] socksNonProxyHosts = local|*.local|169.254/16|*.169.254/16
+2026-03-08 11:54:23.760+0000 INFO [o.n.i.d.DiagnosticsManager] (IANA) TimeZone Database Version:
+2026-03-08 11:54:23.774+0000 INFO [o.n.i.d.DiagnosticsManager]   TimeZone version: 2024a (available for 603 zone identifiers)
+2026-03-08 11:54:23.775+0000 INFO [o.n.i.d.DiagnosticsManager] Network information:
+2026-03-08 11:54:23.782+0000 INFO [o.n.i.d.DiagnosticsManager] Interface en6:
+2026-03-08 11:54:23.782+0000 INFO [o.n.i.d.DiagnosticsManager]     address: fe80:0:0:0:28d0:73ff:fe7b:524d%en6
+2026-03-08 11:54:23.782+0000 INFO [o.n.i.d.DiagnosticsManager] Interface utun5:
+2026-03-08 11:54:23.782+0000 INFO [o.n.i.d.DiagnosticsManager]     address: fe80:0:0:0:13f2:6da6:78d5:62f5%utun5
+2026-03-08 11:54:23.782+0000 INFO [o.n.i.d.DiagnosticsManager] Interface utun4:
+2026-03-08 11:54:23.782+0000 INFO [o.n.i.d.DiagnosticsManager]     address: fe80:0:0:0:bb9b:40a9:f3b:8c5%utun4
+2026-03-08 11:54:23.782+0000 INFO [o.n.i.d.DiagnosticsManager] Interface utun3:
+2026-03-08 11:54:23.782+0000 INFO [o.n.i.d.DiagnosticsManager]     address: fe80:0:0:0:b86:54b6:30aa:b3e5%utun3
+2026-03-08 11:54:23.782+0000 INFO [o.n.i.d.DiagnosticsManager] Interface utun2:
+2026-03-08 11:54:23.782+0000 INFO [o.n.i.d.DiagnosticsManager]     address: fe80:0:0:0:ce81:b1c:bd2c:69e%utun2
+2026-03-08 11:54:23.782+0000 INFO [o.n.i.d.DiagnosticsManager] Interface utun1:
+2026-03-08 11:54:23.782+0000 INFO [o.n.i.d.DiagnosticsManager]     address: fe80:0:0:0:9e4d:8a93:d7d7:8a91%utun1
+2026-03-08 11:54:23.782+0000 INFO [o.n.i.d.DiagnosticsManager] Interface llw0:
+2026-03-08 11:54:23.782+0000 INFO [o.n.i.d.DiagnosticsManager]     address: fe80:0:0:0:5099:bbff:fe79:20c6%llw0
+2026-03-08 11:54:23.782+0000 INFO [o.n.i.d.DiagnosticsManager] Interface awdl0:
+2026-03-08 11:54:23.782+0000 INFO [o.n.i.d.DiagnosticsManager]     address: fe80:0:0:0:5099:bbff:fe79:20c6%awdl0
+2026-03-08 11:54:23.782+0000 INFO [o.n.i.d.DiagnosticsManager] Interface utun0:
+2026-03-08 11:54:23.782+0000 INFO [o.n.i.d.DiagnosticsManager]     address: fe80:0:0:0:b0e6:613e:1bde:8f22%utun0
+2026-03-08 11:54:23.782+0000 INFO [o.n.i.d.DiagnosticsManager] Interface en7:
+2026-03-08 11:54:23.782+0000 INFO [o.n.i.d.DiagnosticsManager]     address: fe80:0:0:0:c10:5a3:88dd:df30%en7
+2026-03-08 11:54:23.782+0000 INFO [o.n.i.d.DiagnosticsManager]     address: 169.254.247.117
+2026-03-08 11:54:23.783+0000 INFO [o.n.i.d.DiagnosticsManager] Interface en0:
+2026-03-08 11:54:23.783+0000 INFO [o.n.i.d.DiagnosticsManager]     address: 2a00:1d36:41f:8401:ec49:c35f:312c:4357%en0
+2026-03-08 11:54:23.783+0000 INFO [o.n.i.d.DiagnosticsManager]     address: 2a00:1d36:41f:8401:cac:ff27:b64d:ee5f%en0
+2026-03-08 11:54:23.783+0000 INFO [o.n.i.d.DiagnosticsManager]     address: fe80:0:0:0:cd9:3427:2b0:91cc%en0
+2026-03-08 11:54:23.783+0000 INFO [o.n.i.d.DiagnosticsManager]     address: 192.168.1.100
+2026-03-08 11:54:23.783+0000 INFO [o.n.i.d.DiagnosticsManager] Interface lo0:
+2026-03-08 11:54:23.783+0000 INFO [o.n.i.d.DiagnosticsManager]     address: fe80:0:0:0:0:0:0:1%lo0
+2026-03-08 11:54:23.783+0000 INFO [o.n.i.d.DiagnosticsManager]     address: 0:0:0:0:0:0:0:1%lo0
+2026-03-08 11:54:23.783+0000 INFO [o.n.i.d.DiagnosticsManager]     address: 127.0.0.1
+2026-03-08 11:54:23.783+0000 INFO [o.n.i.d.DiagnosticsManager] --- INITIALIZED diagnostics END ---
+2026-03-08 11:54:23.862+0000 INFO [o.n.k.i.s.f.RecordFormatSelector] Selected format 'RecordFormat:StandardV3_4[v0.A.9]' for the new store
+2026-03-08 11:54:23.891+0000 WARN [o.n.k.NeoStoreDataSource] Exception occurred while setting up store modules. Attempting to close things down. class org.neo4j.io.pagecache.impl.SingleFilePageSwapper (in unnamed module @0x8e0379d) cannot access class sun.nio.ch.FileChannelImpl (in module java.base) because module java.base does not export sun.nio.ch to unnamed module @0x8e0379d
+java.lang.IllegalAccessError: class org.neo4j.io.pagecache.impl.SingleFilePageSwapper (in unnamed module @0x8e0379d) cannot access class sun.nio.ch.FileChannelImpl (in module java.base) because module java.base does not export sun.nio.ch to unnamed module @0x8e0379d
+	at org.neo4j.io.pagecache.impl.SingleFilePageSwapper.getPositionLockGetter(SingleFilePageSwapper.java:100)
+	at org.neo4j.io.pagecache.impl.SingleFilePageSwapper.<clinit>(SingleFilePageSwapper.java:87)
+	at org.neo4j.io.pagecache.impl.SingleFilePageSwapperFactory.createPageSwapper(SingleFilePageSwapperFactory.java:66)
+	at org.neo4j.io.pagecache.impl.muninn.MuninnPagedFile.<init>(MuninnPagedFile.java:149)
+	at org.neo4j.io.pagecache.impl.muninn.MuninnPageCache.map(MuninnPageCache.java:412)
+	at org.neo4j.kernel.impl.store.CommonAbstractStore.createStore(CommonAbstractStore.java:229)
+	at org.neo4j.kernel.impl.store.CommonAbstractStore.checkAndLoadStorage(CommonAbstractStore.java:206)
+	at org.neo4j.kernel.impl.store.CommonAbstractStore.initialise(CommonAbstractStore.java:145)
+	at org.neo4j.kernel.impl.store.NeoStores.initialize(NeoStores.java:271)
+	at org.neo4j.kernel.impl.store.NeoStores.createDynamicArrayStore(NeoStores.java:691)
+	at org.neo4j.kernel.impl.store.NeoStores.createDynamicArrayStore(NeoStores.java:682)
+	at org.neo4j.kernel.impl.store.NeoStores.createNodeLabelStore(NeoStores.java:540)
+	at org.neo4j.kernel.impl.store.StoreType$1.open(StoreType.java:36)
+	at org.neo4j.kernel.impl.store.StoreType$1.open(StoreType.java:31)
+	at org.neo4j.kernel.impl.store.NeoStores.openStore(NeoStores.java:264)
+	at org.neo4j.kernel.impl.store.NeoStores.getOrCreateStore(NeoStores.java:309)
+	at org.neo4j.kernel.impl.store.NeoStores.<init>(NeoStores.java:150)
+	at org.neo4j.kernel.impl.store.StoreFactory.openNeoStores(StoreFactory.java:129)
+	at org.neo4j.kernel.impl.store.StoreFactory.openAllNeoStores(StoreFactory.java:93)
+	at org.neo4j.kernel.impl.storageengine.impl.recordstorage.RecordStorageEngine.<init>(RecordStorageEngine.java:191)
+	at org.neo4j.kernel.NeoStoreDataSource.buildStorageEngine(NeoStoreDataSource.java:513)
+	at org.neo4j.kernel.NeoStoreDataSource.start(NeoStoreDataSource.java:366)
+	at org.neo4j.kernel.lifecycle.LifeSupport$LifecycleInstance.start(LifeSupport.java:452)
+	at org.neo4j.kernel.lifecycle.LifeSupport.start(LifeSupport.java:111)
+	at org.neo4j.kernel.impl.transaction.state.DataSourceManager.start(DataSourceManager.java:116)
+	at org.neo4j.kernel.lifecycle.LifeSupport$LifecycleInstance.start(LifeSupport.java:452)
+	at org.neo4j.kernel.lifecycle.LifeSupport.start(LifeSupport.java:111)
+	at org.neo4j.graphdb.facade.GraphDatabaseFacadeFactory.initFacade(GraphDatabaseFacadeFactory.java:227)
+	at org.neo4j.graphdb.facade.GraphDatabaseFacadeFactory.newFacade(GraphDatabaseFacadeFactory.java:148)
+	at org.neo4j.graphdb.factory.GraphDatabaseFactory.newDatabase(GraphDatabaseFactory.java:133)
+	at org.neo4j.graphdb.factory.GraphDatabaseFactory.newEmbeddedDatabase(GraphDatabaseFactory.java:122)
+	at org.neo4j.graphdb.factory.GraphDatabaseFactory$EmbeddedDatabaseCreator.newDatabase(GraphDatabaseFactory.java:178)
+	at org.neo4j.graphdb.factory.GraphDatabaseBuilder.newGraphDatabase(GraphDatabaseBuilder.java:210)
+	at com.buschmais.xo.neo4j.embedded.api.FileDatastoreFactory.createGraphDatabaseService(FileDatastoreFactory.java:38)
+	at com.buschmais.xo.neo4j.embedded.api.FileDatastoreFactory.createGraphDatabaseService(FileDatastoreFactory.java:18)
+	at com.buschmais.xo.neo4j.embedded.api.EmbeddedNeo4jXOProvider.createDatastore(EmbeddedNeo4jXOProvider.java:24)
+	at com.buschmais.xo.impl.XOManagerFactoryImpl.<init>(XOManagerFactoryImpl.java:48)
+	at com.buschmais.xo.impl.bootstrap.XOBootstrapServiceImpl.createXOManagerFactory(XOBootstrapServiceImpl.java:41)
+	at com.buschmais.xo.api.bootstrap.XO.createXOManagerFactory(XO.java:48)
+	at com.buschmais.jqassistant.core.store.impl.AbstractGraphStore.start(AbstractGraphStore.java:55)
+	at com.buschmais.jqassistant.commandline.task.AbstractStoreTask.run(AbstractStoreTask.java:49)
+	at com.buschmais.jqassistant.commandline.Main.executeTask(Main.java:254)
+	at com.buschmais.jqassistant.commandline.Main.executeTasks(Main.java:203)
+	at com.buschmais.jqassistant.commandline.Main.interpretCommandLine(Main.java:195)
+	at com.buschmais.jqassistant.commandline.Main.run(Main.java:78)
+	at com.buschmais.jqassistant.commandline.Main.main(Main.java:49)
+2026-03-08 11:54:23.892+0000 INFO [o.n.i.d.DiagnosticsManager] --- STOPPING diagnostics START ---
+2026-03-08 11:54:23.892+0000 INFO [o.n.i.d.DiagnosticsManager] --- STOPPING diagnostics END ---
+2026-03-08 11:54:23.893+0000 INFO [o.n.g.f.GraphDatabaseFacadeFactory] Shutdown started

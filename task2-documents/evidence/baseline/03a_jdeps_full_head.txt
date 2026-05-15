@@ -1,0 +1,220 @@
+checkstyle-13.2.0.jar -> java.base
+checkstyle-13.2.0.jar -> java.desktop
+checkstyle-13.2.0.jar -> java.logging
+checkstyle-13.2.0.jar -> java.xml
+checkstyle-13.2.0.jar -> not found
+   com.puppycrawl.tools.checkstyle                    -> com.puppycrawl.tools.checkstyle.api                checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle                    -> com.puppycrawl.tools.checkstyle.checks.javadoc     checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle                    -> com.puppycrawl.tools.checkstyle.checks.naming      checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle                    -> com.puppycrawl.tools.checkstyle.grammar            checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle                    -> com.puppycrawl.tools.checkstyle.grammar.java       checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle                    -> com.puppycrawl.tools.checkstyle.grammar.javadoc    checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle                    -> com.puppycrawl.tools.checkstyle.meta               checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle                    -> com.puppycrawl.tools.checkstyle.utils              checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle                    -> com.puppycrawl.tools.checkstyle.xpath              checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle                    -> java.beans                                         java.desktop
+   com.puppycrawl.tools.checkstyle                    -> java.io                                            java.base
+   com.puppycrawl.tools.checkstyle                    -> java.lang                                          java.base
+   com.puppycrawl.tools.checkstyle                    -> java.lang.annotation                               java.base
+   com.puppycrawl.tools.checkstyle                    -> java.lang.invoke                                   java.base
+   com.puppycrawl.tools.checkstyle                    -> java.lang.reflect                                  java.base
+   com.puppycrawl.tools.checkstyle                    -> java.lang.runtime                                  java.base
+   com.puppycrawl.tools.checkstyle                    -> java.math                                          java.base
+   com.puppycrawl.tools.checkstyle                    -> java.net                                           java.base
+   com.puppycrawl.tools.checkstyle                    -> java.nio.charset                                   java.base
+   com.puppycrawl.tools.checkstyle                    -> java.nio.file                                      java.base
+   com.puppycrawl.tools.checkstyle                    -> java.security                                      java.base
+   com.puppycrawl.tools.checkstyle                    -> java.text                                          java.base
+   com.puppycrawl.tools.checkstyle                    -> java.util                                          java.base
+   com.puppycrawl.tools.checkstyle                    -> java.util.function                                 java.base
+   com.puppycrawl.tools.checkstyle                    -> java.util.logging                                  java.logging
+   com.puppycrawl.tools.checkstyle                    -> java.util.regex                                    java.base
+   com.puppycrawl.tools.checkstyle                    -> java.util.stream                                   java.base
+   com.puppycrawl.tools.checkstyle                    -> javax.annotation                                   not found
+   com.puppycrawl.tools.checkstyle                    -> javax.xml.parsers                                  java.xml
+   com.puppycrawl.tools.checkstyle                    -> org.antlr.v4.runtime                               not found
+   com.puppycrawl.tools.checkstyle                    -> org.antlr.v4.runtime.atn                           not found
+   com.puppycrawl.tools.checkstyle                    -> org.antlr.v4.runtime.misc                          not found
+   com.puppycrawl.tools.checkstyle                    -> org.antlr.v4.runtime.tree                          not found
+   com.puppycrawl.tools.checkstyle                    -> org.apache.commons.beanutils                       not found
+   com.puppycrawl.tools.checkstyle                    -> org.apache.commons.beanutils.converters            not found
+   com.puppycrawl.tools.checkstyle                    -> org.apache.commons.logging                         not found
+   com.puppycrawl.tools.checkstyle                    -> org.xml.sax                                        java.xml
+   com.puppycrawl.tools.checkstyle                    -> org.xml.sax.helpers                                java.xml
+   com.puppycrawl.tools.checkstyle                    -> picocli                                            not found
+   com.puppycrawl.tools.checkstyle.ant                -> com.puppycrawl.tools.checkstyle                    checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.ant                -> com.puppycrawl.tools.checkstyle.api                checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.ant                -> java.io                                            java.base
+   com.puppycrawl.tools.checkstyle.ant                -> java.lang                                          java.base
+   com.puppycrawl.tools.checkstyle.ant                -> java.lang.invoke                                   java.base
+   com.puppycrawl.tools.checkstyle.ant                -> java.nio.file                                      java.base
+   com.puppycrawl.tools.checkstyle.ant                -> java.util                                          java.base
+   com.puppycrawl.tools.checkstyle.ant                -> java.util.function                                 java.base
+   com.puppycrawl.tools.checkstyle.ant                -> java.util.stream                                   java.base
+   com.puppycrawl.tools.checkstyle.ant                -> org.apache.tools.ant                               not found
+   com.puppycrawl.tools.checkstyle.ant                -> org.apache.tools.ant.taskdefs                      not found
+   com.puppycrawl.tools.checkstyle.ant                -> org.apache.tools.ant.types                         not found
+   com.puppycrawl.tools.checkstyle.api                -> com.puppycrawl.tools.checkstyle                    checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.api                -> com.puppycrawl.tools.checkstyle.grammar            checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.api                -> com.puppycrawl.tools.checkstyle.grammar.java       checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.api                -> com.puppycrawl.tools.checkstyle.grammar.javadoc    checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.api                -> com.puppycrawl.tools.checkstyle.utils              checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.api                -> java.io                                            java.base
+   com.puppycrawl.tools.checkstyle.api                -> java.lang                                          java.base
+   com.puppycrawl.tools.checkstyle.api                -> java.lang.invoke                                   java.base
+   com.puppycrawl.tools.checkstyle.api                -> java.nio.charset                                   java.base
+   com.puppycrawl.tools.checkstyle.api                -> java.nio.file                                      java.base
+   com.puppycrawl.tools.checkstyle.api                -> java.text                                          java.base
+   com.puppycrawl.tools.checkstyle.api                -> java.util                                          java.base
+   com.puppycrawl.tools.checkstyle.api                -> java.util.function                                 java.base
+   com.puppycrawl.tools.checkstyle.api                -> java.util.regex                                    java.base
+   com.puppycrawl.tools.checkstyle.api                -> java.util.stream                                   java.base
+   com.puppycrawl.tools.checkstyle.api                -> javax.annotation                                   not found
+   com.puppycrawl.tools.checkstyle.checks             -> com.puppycrawl.tools.checkstyle                    checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks             -> com.puppycrawl.tools.checkstyle.api                checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks             -> com.puppycrawl.tools.checkstyle.utils              checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks             -> java.io                                            java.base
+   com.puppycrawl.tools.checkstyle.checks             -> java.lang                                          java.base
+   com.puppycrawl.tools.checkstyle.checks             -> java.lang.invoke                                   java.base
+   com.puppycrawl.tools.checkstyle.checks             -> java.lang.runtime                                  java.base
+   com.puppycrawl.tools.checkstyle.checks             -> java.nio.charset                                   java.base
+   com.puppycrawl.tools.checkstyle.checks             -> java.nio.file                                      java.base
+   com.puppycrawl.tools.checkstyle.checks             -> java.util                                          java.base
+   com.puppycrawl.tools.checkstyle.checks             -> java.util.function                                 java.base
+   com.puppycrawl.tools.checkstyle.checks             -> java.util.regex                                    java.base
+   com.puppycrawl.tools.checkstyle.checks             -> java.util.stream                                   java.base
+   com.puppycrawl.tools.checkstyle.checks             -> javax.annotation                                   not found
+   com.puppycrawl.tools.checkstyle.checks             -> org.apache.commons.logging                         not found
+   com.puppycrawl.tools.checkstyle.checks.annotation  -> com.puppycrawl.tools.checkstyle                    checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.annotation  -> com.puppycrawl.tools.checkstyle.api                checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.annotation  -> com.puppycrawl.tools.checkstyle.checks.javadoc     checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.annotation  -> com.puppycrawl.tools.checkstyle.utils              checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.annotation  -> java.lang                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.annotation  -> java.lang.invoke                                   java.base
+   com.puppycrawl.tools.checkstyle.checks.annotation  -> java.util                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.annotation  -> java.util.function                                 java.base
+   com.puppycrawl.tools.checkstyle.checks.annotation  -> java.util.regex                                    java.base
+   com.puppycrawl.tools.checkstyle.checks.annotation  -> java.util.stream                                   java.base
+   com.puppycrawl.tools.checkstyle.checks.blocks      -> com.puppycrawl.tools.checkstyle                    checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.blocks      -> com.puppycrawl.tools.checkstyle.api                checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.blocks      -> com.puppycrawl.tools.checkstyle.utils              checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.blocks      -> java.lang                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.blocks      -> java.lang.invoke                                   java.base
+   com.puppycrawl.tools.checkstyle.checks.blocks      -> java.lang.runtime                                  java.base
+   com.puppycrawl.tools.checkstyle.checks.blocks      -> java.util                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.blocks      -> java.util.function                                 java.base
+   com.puppycrawl.tools.checkstyle.checks.blocks      -> java.util.regex                                    java.base
+   com.puppycrawl.tools.checkstyle.checks.blocks      -> java.util.stream                                   java.base
+   com.puppycrawl.tools.checkstyle.checks.blocks      -> javax.annotation                                   not found
+   com.puppycrawl.tools.checkstyle.checks.coding      -> com.puppycrawl.tools.checkstyle                    checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.coding      -> com.puppycrawl.tools.checkstyle.api                checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.coding      -> com.puppycrawl.tools.checkstyle.checks.naming      checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.coding      -> com.puppycrawl.tools.checkstyle.utils              checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.coding      -> com.puppycrawl.tools.checkstyle.xpath              checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.coding      -> java.io                                            java.base
+   com.puppycrawl.tools.checkstyle.checks.coding      -> java.lang                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.coding      -> java.lang.invoke                                   java.base
+   com.puppycrawl.tools.checkstyle.checks.coding      -> java.util                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.coding      -> java.util.function                                 java.base
+   com.puppycrawl.tools.checkstyle.checks.coding      -> java.util.regex                                    java.base
+   com.puppycrawl.tools.checkstyle.checks.coding      -> java.util.stream                                   java.base
+   com.puppycrawl.tools.checkstyle.checks.coding      -> javax.annotation                                   not found
+   com.puppycrawl.tools.checkstyle.checks.coding      -> net.sf.saxon                                       not found
+   com.puppycrawl.tools.checkstyle.checks.coding      -> net.sf.saxon.om                                    not found
+   com.puppycrawl.tools.checkstyle.checks.coding      -> net.sf.saxon.sxpath                                not found
+   com.puppycrawl.tools.checkstyle.checks.coding      -> net.sf.saxon.trans                                 not found
+   com.puppycrawl.tools.checkstyle.checks.design      -> com.puppycrawl.tools.checkstyle                    checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.design      -> com.puppycrawl.tools.checkstyle.api                checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.design      -> com.puppycrawl.tools.checkstyle.utils              checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.design      -> java.lang                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.design      -> java.lang.invoke                                   java.base
+   com.puppycrawl.tools.checkstyle.checks.design      -> java.util                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.design      -> java.util.function                                 java.base
+   com.puppycrawl.tools.checkstyle.checks.design      -> java.util.regex                                    java.base
+   com.puppycrawl.tools.checkstyle.checks.design      -> java.util.stream                                   java.base
+   com.puppycrawl.tools.checkstyle.checks.header      -> com.puppycrawl.tools.checkstyle                    checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.header      -> com.puppycrawl.tools.checkstyle.api                checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.header      -> com.puppycrawl.tools.checkstyle.utils              checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.header      -> java.io                                            java.base
+   com.puppycrawl.tools.checkstyle.checks.header      -> java.lang                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.header      -> java.lang.invoke                                   java.base
+   com.puppycrawl.tools.checkstyle.checks.header      -> java.lang.runtime                                  java.base
+   com.puppycrawl.tools.checkstyle.checks.header      -> java.net                                           java.base
+   com.puppycrawl.tools.checkstyle.checks.header      -> java.nio.charset                                   java.base
+   com.puppycrawl.tools.checkstyle.checks.header      -> java.util                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.header      -> java.util.function                                 java.base
+   com.puppycrawl.tools.checkstyle.checks.header      -> java.util.regex                                    java.base
+   com.puppycrawl.tools.checkstyle.checks.header      -> java.util.stream                                   java.base
+   com.puppycrawl.tools.checkstyle.checks.imports     -> com.puppycrawl.tools.checkstyle                    checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.imports     -> com.puppycrawl.tools.checkstyle.api                checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.imports     -> com.puppycrawl.tools.checkstyle.checks.javadoc     checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.imports     -> com.puppycrawl.tools.checkstyle.utils              checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.imports     -> java.io                                            java.base
+   com.puppycrawl.tools.checkstyle.checks.imports     -> java.lang                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.imports     -> java.lang.invoke                                   java.base
+   com.puppycrawl.tools.checkstyle.checks.imports     -> java.lang.runtime                                  java.base
+   com.puppycrawl.tools.checkstyle.checks.imports     -> java.net                                           java.base
+   com.puppycrawl.tools.checkstyle.checks.imports     -> java.util                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.imports     -> java.util.function                                 java.base
+   com.puppycrawl.tools.checkstyle.checks.imports     -> java.util.regex                                    java.base
+   com.puppycrawl.tools.checkstyle.checks.imports     -> java.util.stream                                   java.base
+   com.puppycrawl.tools.checkstyle.checks.imports     -> javax.xml.parsers                                  java.xml
+   com.puppycrawl.tools.checkstyle.checks.imports     -> org.xml.sax                                        java.xml
+   com.puppycrawl.tools.checkstyle.checks.indentation -> com.puppycrawl.tools.checkstyle                    checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.indentation -> com.puppycrawl.tools.checkstyle.api                checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.indentation -> com.puppycrawl.tools.checkstyle.utils              checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.indentation -> java.lang                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.indentation -> java.lang.invoke                                   java.base
+   com.puppycrawl.tools.checkstyle.checks.indentation -> java.lang.reflect                                  java.base
+   com.puppycrawl.tools.checkstyle.checks.indentation -> java.util                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.indentation -> java.util.function                                 java.base
+   com.puppycrawl.tools.checkstyle.checks.indentation -> javax.annotation                                   not found
+   com.puppycrawl.tools.checkstyle.checks.javadoc     -> com.puppycrawl.tools.checkstyle                    checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.javadoc     -> com.puppycrawl.tools.checkstyle.api                checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.javadoc     -> com.puppycrawl.tools.checkstyle.checks.naming      checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.javadoc     -> com.puppycrawl.tools.checkstyle.internal.annotation checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.javadoc     -> com.puppycrawl.tools.checkstyle.utils              checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.javadoc     -> java.io                                            java.base
+   com.puppycrawl.tools.checkstyle.checks.javadoc     -> java.lang                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.javadoc     -> java.lang.invoke                                   java.base
+   com.puppycrawl.tools.checkstyle.checks.javadoc     -> java.lang.runtime                                  java.base
+   com.puppycrawl.tools.checkstyle.checks.javadoc     -> java.nio.file                                      java.base
+   com.puppycrawl.tools.checkstyle.checks.javadoc     -> java.util                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.javadoc     -> java.util.function                                 java.base
+   com.puppycrawl.tools.checkstyle.checks.javadoc     -> java.util.regex                                    java.base
+   com.puppycrawl.tools.checkstyle.checks.javadoc     -> java.util.stream                                   java.base
+   com.puppycrawl.tools.checkstyle.checks.javadoc     -> javax.annotation                                   not found
+   com.puppycrawl.tools.checkstyle.checks.javadoc     -> org.antlr.v4.runtime                               not found
+   com.puppycrawl.tools.checkstyle.checks.javadoc.utils -> com.puppycrawl.tools.checkstyle.api                checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.javadoc.utils -> java.lang                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.javadoc.utils -> java.lang.invoke                                   java.base
+   com.puppycrawl.tools.checkstyle.checks.javadoc.utils -> java.lang.runtime                                  java.base
+   com.puppycrawl.tools.checkstyle.checks.javadoc.utils -> java.util                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.javadoc.utils -> java.util.regex                                    java.base
+   com.puppycrawl.tools.checkstyle.checks.metrics     -> com.puppycrawl.tools.checkstyle                    checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.metrics     -> com.puppycrawl.tools.checkstyle.api                checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.metrics     -> com.puppycrawl.tools.checkstyle.utils              checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.metrics     -> java.lang                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.metrics     -> java.lang.invoke                                   java.base
+   com.puppycrawl.tools.checkstyle.checks.metrics     -> java.math                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.metrics     -> java.util                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.metrics     -> java.util.function                                 java.base
+   com.puppycrawl.tools.checkstyle.checks.metrics     -> java.util.regex                                    java.base
+   com.puppycrawl.tools.checkstyle.checks.metrics     -> java.util.stream                                   java.base
+   com.puppycrawl.tools.checkstyle.checks.modifier    -> com.puppycrawl.tools.checkstyle                    checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.modifier    -> com.puppycrawl.tools.checkstyle.api                checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.modifier    -> com.puppycrawl.tools.checkstyle.utils              checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.modifier    -> java.lang                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.modifier    -> java.lang.invoke                                   java.base
+   com.puppycrawl.tools.checkstyle.checks.modifier    -> java.util                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.modifier    -> java.util.function                                 java.base
+   com.puppycrawl.tools.checkstyle.checks.naming      -> com.puppycrawl.tools.checkstyle                    checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.naming      -> com.puppycrawl.tools.checkstyle.api                checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.naming      -> com.puppycrawl.tools.checkstyle.utils              checkstyle-13.2.0.jar
+   com.puppycrawl.tools.checkstyle.checks.naming      -> java.lang                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.naming      -> java.lang.invoke                                   java.base
+   com.puppycrawl.tools.checkstyle.checks.naming      -> java.util                                          java.base
+   com.puppycrawl.tools.checkstyle.checks.naming      -> java.util.function                                 java.base
+   com.puppycrawl.tools.checkstyle.checks.naming      -> java.util.regex                                    java.base
+   com.puppycrawl.tools.checkstyle.checks.naming      -> java.util.stream                                   java.base
+   com.puppycrawl.tools.checkstyle.checks.regexp      -> com.puppycrawl.tools.checkstyle                    checkstyle-13.2.0.jar

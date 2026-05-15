@@ -1,0 +1,39 @@
+digraph CheckstylePackageDependencies {
+    rankdir=TB;
+    node [shape=box, style=filled, fontname="Arial", fontsize=11];
+    edge [fontsize=9];
+    
+    // Layer colors
+    node [fillcolor="#FF9999"] "root\n(Checker, TreeWalker\nMain, JavaParser)";
+    node [fillcolor="#FFD700"] "api\n(AbstractCheck\nAuditListener\nConfiguration)";
+    node [fillcolor="#90EE90"] "checks\n(metrics, sizes\ncoding, naming\n+12 more categories)";
+    node [fillcolor="#87CEEB"] "utils\n(CommonUtil\nCheckUtil\nTokenUtil)";
+    node [fillcolor="#DDA0DD"] "grammar\n(ANTLR4\nJavaParser\nJavadocParser)";
+    node [fillcolor="#FFA07A"] "filters\nfilefilters";
+    node [fillcolor="#98FB98"] "xpath\nxpath.iterators";
+
+    // Main downward dependencies (Strict Layered flow)
+    "root\n(Checker, TreeWalker\nMain, JavaParser)" -> "api\n(AbstractCheck\nAuditListener\nConfiguration)" [color=blue, penwidth=2, label="uses contracts"];
+    "root\n(Checker, TreeWalker\nMain, JavaParser)" -> "grammar\n(ANTLR4\nJavaParser\nJavadocParser)" [color=blue, penwidth=2, label="parses via"];
+    "root\n(Checker, TreeWalker\nMain, JavaParser)" -> "utils\n(CommonUtil\nCheckUtil\nTokenUtil)" [color=blue, label="uses"];
+    "checks\n(metrics, sizes\ncoding, naming\n+12 more categories)" -> "api\n(AbstractCheck\nAuditListener\nConfiguration)" [color=green, penwidth=2, label="extends AbstractCheck"];
+    "checks\n(metrics, sizes\ncoding, naming\n+12 more categories)" -> "utils\n(CommonUtil\nCheckUtil\nTokenUtil)" [color=green, label="uses"];
+    "filters\nfilefilters" -> "api\n(AbstractCheck\nAuditListener\nConfiguration)" [color=purple, label="implements Filter"];
+    "filters\nfilefilters" -> "utils\n(CommonUtil\nCheckUtil\nTokenUtil)" [color=purple];
+    "xpath\nxpath.iterators" -> "api\n(AbstractCheck\nAuditListener\nConfiguration)" [color=orange];
+    "utils\n(CommonUtil\nCheckUtil\nTokenUtil)" -> "api\n(AbstractCheck\nAuditListener\nConfiguration)" [color=brown, label="uses types"];
+    "grammar\n(ANTLR4\nJavaParser\nJavadocParser)" -> "api\n(AbstractCheck\nAuditListener\nConfiguration)" [color=gray];
+
+    // VIOLATIONS - upward dependencies (red dashed)
+    "api\n(AbstractCheck\nAuditListener\nConfiguration)" -> "root\n(Checker, TreeWalker\nMain, JavaParser)" [color=red, style=dashed, penwidth=2, label="VIOLATION\n(ExternalResourceHolder→Checker\nAutomaticBean→AbstractAutomaticBean)"];
+    "api\n(AbstractCheck\nAuditListener\nConfiguration)" -> "utils\n(CommonUtil\nCheckUtil\nTokenUtil)" [color=red, style=dashed, label="VIOLATION\n(FileContents→CommonUtil)"];
+    "utils\n(CommonUtil\nCheckUtil\nTokenUtil)" -> "checks\n(metrics, sizes\ncoding, naming\n+12 more categories)" [color=red, style=dashed, label="VIOLATION\n(utils→checks.javadoc)"];
+
+    // Legend
+    subgraph cluster_legend {
+        label="Legend";
+        style=dashed;
+        leg1 [label="→ Downward dep (expected)", shape=none, fillcolor=white];
+        leg2 [label="-→ Upward dep (VIOLATION)", shape=none, fillcolor=white, fontcolor=red];
+    }
+}
