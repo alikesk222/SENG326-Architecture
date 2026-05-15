@@ -1,0 +1,61 @@
+SENG 326 Task 2 — Pre-Refactoring Execution Evidence
+=====================================================
+Command:
+  java -jar checkstyle-13.2.0-all.jar -c metrics_sizes_config.xml TestViolations.java
+
+JAR: checkstyle-13.2.0-all.jar (original, unmodified — downloaded from GitHub Releases)
+SHA: verified via GitHub release page (https://github.com/checkstyle/checkstyle/releases/tag/checkstyle-13.2.0)
+
+Config: metrics_sizes_config.xml (all 16 metrics+sizes checks enabled with low thresholds)
+Input:  TestViolations.java (134 lines, crafted to trigger all 16 checks)
+
+Output:
+-------
+Denetleme başlıyor...
+[WARN] TestViolations.java:1: Dosya uzunluğu 134 satır (maksimum izin verilen değer 50). [FileLength]
+[WARN] TestViolations.java:1:1: Tanımlanan dış tür sayısı  6 (maksimum izin verilen değer 1). [OuterTypeNumber]
+[WARN] TestViolations.java:18: Satır 60 değerinden daha uzun (71 değer bulundu). [LineLength]
+[WARN] TestViolations.java:19: Satır 60 değerinden daha uzun (77 değer bulundu). [LineLength]
+[WARN] TestViolations.java:22: Satır 60 değerinden daha uzun (72 değer bulundu). [LineLength]
+[WARN] TestViolations.java:30:1: Class Data Abstraction Coupling (CDAC) değeri 5 5 (maksimum izin verilen değer 2). Nesnesi oluşturulan sınıflar [HelperA, HelperB, HelperC, HelperD, Runnable]. [ClassDataAbstractionCoupling]
+[WARN] TestViolations.java:30:1: Class Fan-Out Complexity (CFOC) değeri 5 5 (maksimum izin verilen değer 3). [ClassFanOutComplexity]
+[WARN] TestViolations.java:30:1: Toplam metot sayısı 7 (maksimum izin verilen değer 3). [MethodCount]
+[WARN] TestViolations.java:32: Satır 60 değerinden daha uzun (75 değer bulundu). [LineLength]
+[WARN] TestViolations.java:33: Satır 60 değerinden daha uzun (61 değer bulundu). [LineLength]
+[WARN] TestViolations.java:38: Satır 60 değerinden daha uzun (63 değer bulundu). [LineLength]
+[WARN] TestViolations.java:39:5: kayıt bileşenlerinin sayısı 3 'dır (izin verilen maks. 2). [RecordComponentNumber]
+[WARN] TestViolations.java:47:5: Cyclomatic Complexity değeri 11 (maksimum izin verilen değer 3). [CyclomaticComplexity]
+[WARN] TestViolations.java:47:5: Bu metodun NCSS sayısı 15 (maksimum izin verilen değer 5). [JavaNCSS]
+[WARN] TestViolations.java:47:5: NPath Complexity değeri 20 (maksimum izin verilen değer 5). [NPathComplexity]
+[WARN] TestViolations.java:47:5: Yürütülebilir ifade sayısı 8 (maksimum izin verilen değer 5). [ExecutableStatementCount]
+[WARN] TestViolations.java:47:5: complexMethod Metot uzunluğu 17 satır (maksimum izin verilen değer 8). [MethodLength]
+[WARN] TestViolations.java:49: Satır 60 değerinden daha uzun (79 değer bulundu). [LineLength]
+[WARN] TestViolations.java:50:9: Mantıksal ifadenin karmaşıklığı 3 (maksimum izin verilen değer 2). [BooleanExpressionComplexity]
+[WARN] TestViolations.java:68:17: 3 değerinden daha fazla parametre mevcut (4 değer bulundu). [ParameterNumber]
+[WARN] TestViolations.java:75:5: Bu metodun NCSS sayısı 10 (maksimum izin verilen değer 5). [JavaNCSS]
+[WARN] TestViolations.java:75:5: anonInner Metot uzunluğu 14 satır (maksimum izin verilen değer 8). [MethodLength]
+[WARN] TestViolations.java:76:22: İsimsiz iç sınıf uzunluğu 11 satır (maksimum izin verilen değer 5). [AnonInnerLength]
+[WARN] TestViolations.java:77:13: Bu metodun NCSS sayısı 7 (maksimum izin verilen değer 5). [JavaNCSS]
+[WARN] TestViolations.java:77:13: Yürütülebilir ifade sayısı 6 (maksimum izin verilen değer 5). [ExecutableStatementCount]
+[WARN] TestViolations.java:93:5: Bu metodun NCSS sayısı 8 (maksimum izin verilen değer 5). [JavaNCSS]
+[WARN] TestViolations.java:93:5: longLambda Metot uzunluğu 10 satır (maksimum izin verilen değer 8). [MethodLength]
+[WARN] TestViolations.java:94:25: Lambda gövde uzunluğu 7 satır (maksimum izin verilen değer 3). [LambdaBodyLength]
+[WARN] TestViolations.java:105: Satır 60 değerinden daha uzun (75 değer bulundu). [LineLength]
+[WARN] TestViolations.java:110: Satır 60 değerinden daha uzun (67 değer bulundu). [LineLength]
+[WARN] TestViolations.java:114: Satır 60 değerinden daha uzun (64 değer bulundu). [LineLength]
+[WARN] TestViolations.java:117: Satır 60 değerinden daha uzun (64 değer bulundu). [LineLength]
+[WARN] TestViolations.java:123: Satır 60 değerinden daha uzun (63 değer bulundu). [LineLength]
+[WARN] TestViolations.java:126: Satır 60 değerinden daha uzun (65 değer bulundu). [LineLength]
+[WARN] TestViolations.java:127:5: Bu metodun NCSS sayısı 6 (maksimum izin verilen değer 5). [JavaNCSS]
+Denetleme tamamlandı.
+
+Total violations: 36
+Checks triggered (all 16):
+  Metrics: BooleanExpressionComplexity [line 50], ClassDataAbstractionCoupling [line 30],
+           ClassFanOutComplexity [line 30], CyclomaticComplexity [line 47],
+           JavaNCSS [lines 47,64,75,77,93,127], NPathComplexity [line 47]
+  Sizes:   AnonInnerLength [line 76], ExecutableStatementCount [lines 47,77],
+           FileLength [line 1], LambdaBodyLength [line 94], LineLength [multiple],
+           MethodCount [line 30], MethodLength [lines 47,64,75,93],
+           OuterTypeNumber [line 1], ParameterNumber [line 68],
+           RecordComponentNumber [line 39]

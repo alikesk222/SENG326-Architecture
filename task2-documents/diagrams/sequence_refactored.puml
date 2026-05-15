@@ -1,0 +1,87 @@
+@startuml sequence_refactored
+' SENG 326 Task 2 — Sequence Diagram: REFACTORED Architecture
+' Shows how CyclomaticComplexityCheck is invoked AFTER Task 2 refactoring.
+' Key difference: @FileStatefulCheck now imported from api (L3), not root (L1/L2).
+
+title Refactored Architecture: CyclomaticComplexityCheck Execution\n(Post-Refactoring — checks.metrics → api only [pure L4 → L3])
+
+actor Developer
+participant "Main\n(L1: CLI/Entry)" as Main
+participant "Checker\n(L2: Core Engine)" as Checker
+participant "TreeWalker\n(L2: Core Engine)" as TreeWalker
+participant "PackageObjectFactory\n(L2: Core Engine)" as Factory
+participant "CyclomaticComplexityCheck\n(L4: Check Implementations)" as Check
+participant "AbstractCheck\n(L3: API + Support)" as AbstractCheck
+participant "FileStatefulCheck\n(L3: api pkg — NEW)" as Annotation
+
+note over Annotation
+  NEW: api.FileStatefulCheck (R3)
+  Moved from root (L1/L2) → api (L3)
+  Enforced by SENG326-12 (ArchUnit hard-fail)
+end note
+
+note over Check
+  @FileStatefulCheck  ← imports from api pkg (L3)
+  No upward dependency. Pure L4 → L3.
+end note
+
+Developer -> Main : java -jar checkstyle-refactored.jar -c config.xml File.java
+activate Main
+
+Main -> Checker : process(files)
+activate Checker
+
+Checker -> Factory : createRootModule(config)
+activate Factory
+Factory -> Check : new CyclomaticComplexityCheck()
+note right of Factory
+  CyclomaticComplexityCheck now imports ONLY:
+  - api.FileStatefulCheck   (L3) ← R1 fix
+  - api.AbstractCheck       (L3)
+  - api.DetailAST           (L3)
+  - api.TokenTypes          (L3)
+  - utils.CommonUtil        (L3)
+  Zero L1/L2 imports. SENG326-12 PASS.
+end note
+Factory --> Checker : check instance
+deactivate Factory
+
+Checker -> TreeWalker : process(JavaFile)
+activate TreeWalker
+
+TreeWalker -> TreeWalker : buildDetailAST(source)
+note right : Identical to original — no change
+
+loop for each AST node of interest
+  TreeWalker -> Check : visitToken(DetailAST node)
+  activate Check
+  Check -> Check : calculateCyclomaticComplexity(node)
+  note right
+    Logic UNCHANGED (R1-R6 only changed
+    import statements, not check logic)
+  end note
+  alt complexity > maxAllowed
+    Check -> AbstractCheck : log(lineNo, "CyclomaticComplexity ...")
+    activate AbstractCheck
+    AbstractCheck --> Check : violation recorded
+    deactivate AbstractCheck
+  end
+  Check --> TreeWalker
+  deactivate Check
+end
+
+TreeWalker -> Check : finishTree(DetailAST root)
+activate Check
+Check --> TreeWalker
+deactivate Check
+
+TreeWalker --> Checker
+deactivate TreeWalker
+
+Checker -> Main : violations list
+deactivate Checker
+
+Main -> Developer : stdout: [WARN] File.java:47:5: CyclomaticComplexity ...\n(IDENTICAL output to original)
+deactivate Main
+
+@enduml

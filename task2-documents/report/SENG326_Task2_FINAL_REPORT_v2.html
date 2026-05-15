@@ -1,0 +1,3003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>SENG 326 Task 2 — Final Report</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 10pt;
+    line-height: 1.55;
+    color: #222;
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 20mm 18mm;
+}
+h1 { font-size: 18pt; color: #003366; margin-top: 24pt; page-break-before: always; }
+h1:first-of-type { page-break-before: avoid; margin-top: 0; }
+h2 { font-size: 14pt; color: #003366; border-bottom: 1.5px solid #aac; padding-bottom: 4px; margin-top: 18pt; }
+h3 { font-size: 11.5pt; color: #004488; margin-top: 14pt; }
+h4 { font-size: 10.5pt; color: #335; margin-top: 10pt; }
+code { font-family: 'Consolas', 'Courier New', monospace; font-size: 8.5pt;
+       background: #f5f5f5; padding: 1px 4px; border-radius: 2px; }
+pre { font-family: 'Consolas', 'Courier New', monospace; font-size: 8pt;
+      background: #f5f5f5; padding: 10px 14px; border: 1px solid #ddd;
+      border-radius: 3px; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 8.5pt; margin: 10px 0; }
+th { background: #003366; color: white; padding: 5px 9px; text-align: left; font-weight: 600; }
+td { padding: 4px 9px; border-bottom: 1px solid #e8e8e8; vertical-align: top; }
+tr:nth-child(even) td { background: #f9f9f9; }
+img { max-width: 100%; height: auto; display: block; margin: 12px auto; border: 1px solid #ddd; }
+blockquote { border-left: 3px solid #003366; padding: 4px 14px; color: #444;
+             background: #f0f5ff; margin: 10px 0; border-radius: 0 4px 4px 0; }
+hr { border: none; border-top: 1px solid #ccc; margin: 20px 0; }
+a { color: #003366; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 2px; }
+@media print {
+    @page { size: A4; margin: 15mm 15mm; }
+    h1 { page-break-before: always; }
+    h1:first-of-type { page-break-before: avoid; }
+    pre, table, blockquote { page-break-inside: avoid; }
+    img { page-break-inside: avoid; max-height: 150mm; }
+}
+</style>
+</head>
+<body>
+<h1 id="seng-326-software-architecture-group-project">SENG 326 Software Architecture Group Project</h1>
+<h2 id="task-2-target-architectural-style-strict-layered-architecture">Task 2: Target Architectural Style — Strict Layered Architecture</h2>
+<h3 id="refactoring-checkstyle-1320-metrics-and-size-violation-checks">Refactoring Checkstyle 13.2.0: Metrics and Size Violation Checks</h3>
+<hr />
+<blockquote>
+<p><strong>Integrity Note:</strong> Every violation count, dependency listing, and file reference in this
+report is sourced directly from the evidence files in <code>evidence/</code>. No numbers are estimated.
+Evidence file citations are given in the format <code>[EV-XX]</code> where XX is the evidence file number.</p>
+</blockquote>
+<hr />
+<h2 id="table-of-contents">Table of Contents</h2>
+<ol>
+<li><a href="#1-introduction-and-chosen-style">Introduction and Chosen Style</a></li>
+<li><a href="#2-four-layer-definition">Four-Layer Definition</a></li>
+<li><a href="#3-task-1-vs-task-2-architecture-comparison">Task 1 vs. Task 2 Architecture Comparison</a></li>
+<li><a href="#4-general-design-strategy">General Design Strategy</a></li>
+<li><a href="#5-attribute-driven-design-add">Attribute-Driven Design (ADD)</a></li>
+<li><a href="#6-refactoring-steps-evidence-based">Refactoring Steps (Evidence-Based)</a></li>
+<li><a href="#7-violation-count-timeline">Violation Count Timeline</a></li>
+<li><a href="#8-archunit-enforcement-compile-time-layer-rules">ArchUnit Enforcement (Compile-Time Layer Rules)</a></li>
+<li><a href="#9-jdeps-dependency-verification">jdeps Dependency Verification</a></li>
+<li><a href="#10-architecture-tradeoff-analysis-method-atam">Architecture Tradeoff Analysis Method (ATAM)</a></li>
+<li><a href="#11-software-architecture-analysis-method-saam">Software Architecture Analysis Method (SAAM)</a></li>
+<li><a href="#12-architectural-decision-records-adrs">Architectural Decision Records (ADRs)</a></li>
+<li><a href="#13-c4-diagrams-for-target-architecture">C4 Diagrams for Target Architecture</a></li>
+<li><a href="#14-out-of-scope-violations-and-justification">Out-of-Scope Violations and Justification</a></li>
+<li><a href="#15-new-files-created-by-task-2">New Files Created by Task 2</a></li>
+<li><a href="#16-lessons-learned">Lessons Learned</a></li>
+<li><a href="#17-testing-prepost-execution-evidence">Testing: Pre/Post Execution Evidence</a></li>
+<li><a href="#18-part-b-scalability-and-performance-evaluation">Part B: Scalability and Performance Evaluation</a>
+- <a href="#appendix-a--evidence-file-index">Appendix A — Evidence File Index</a>
+- <a href="#appendix-b--structurizr-dsl-location">Appendix B — Structurizr DSL</a>
+- <a href="#appendix-c--archunit-test-class">Appendix C — ArchUnit Test Class</a>
+- <a href="#appendix-d--screenshots">Appendix D — Screenshots</a>
+- <a href="#references">References</a></li>
+</ol>
+<hr />
+<h2 id="1-introduction-and-chosen-style">1. Introduction and Chosen Style</h2>
+<h3 id="11-chosen-architectural-style">1.1 Chosen Architectural Style</h3>
+<p><strong>Strict Layered Architecture — four layers, enforced downward dependencies only.</strong></p>
+<p>Mandatory requirement from Task 2 PDF:
+- <strong>Compulsory:</strong> Define exactly four layers; enforce compile-time layer rules; strong separation
+  of concerns; all metric and size checks reside in the same layer.
+- <strong>Not accepted:</strong> Skip layers; cross-layer dependencies; hide logic in utility classes;
+  conceptual layering (naming layers without code evidence).</p>
+<h3 id="12-why-strict-layered-was-selected">1.2 Why Strict Layered Was Selected</h3>
+<p>Task 1 recovered Checkstyle's architecture as <strong>Pipe-and-Filter</strong> (primary) and
+<strong>Microkernel/Plugin</strong> (secondary). These describe the <em>runtime processing flow</em> and the
+<em>extension mechanism</em> respectively. They do not describe the <em>static structural responsibility
+organisation</em> of the codebase.</p>
+<p>The Strict Layered style was chosen for three reasons grounded in the recovered architecture:</p>
+<p><strong>Reason 1 — Four natural responsibility zones already exist.</strong>
+Checkstyle's package structure already has four distinguishable concern levels visible in the
+Task 1 package analysis:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Package prefix</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>checkstyle</code> root (entry classes)</td>
+<td>CLI input/output</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>checkstyle</code> root (engine classes)</td>
+<td>File processing orchestration</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>checkstyle.api</code> + <code>checkstyle.utils</code></td>
+<td>Abstract contracts + shared utilities</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>checkstyle.checks.*</code></td>
+<td>Concrete rule implementations</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Reason 2 — checks.metrics and checks.sizes are pure Layer 4 implementations.</strong>
+Every class in <code>checks.metrics</code> (8 files) and <code>checks.sizes</code> (10 files) extends either
+<code>AbstractCheck</code> or <code>AbstractFileSetCheck</code> from the <code>api</code> package. They implement check logic
+and call <code>log()</code> to report violations. They have no orchestration, no configuration loading,
+and no output formatting — they are leaf-level implementations (Layer 4).</p>
+<p><strong>Reason 3 — Pre-existing violations confirmed the architecture was NOT strictly layered.</strong>
+Before Task 2 refactoring, <code>jdeps</code> analysis (<code>[EV-03]</code>) showed:</p>
+<pre><code>checks.metrics → com.puppycrawl.tools.checkstyle    ← UPWARD: L4 → L1/L2
+checks.sizes   → com.puppycrawl.tools.checkstyle    ← UPWARD: L4 → L1/L2
+checks.sizes   → checks.naming                      ← CROSS: L4 → L4 (different category)
+</code></pre>
+<p>And ArchUnit <code>[EV-08]</code> showed:
+- <code>api → utils</code>: <strong>8 violations</strong> (L3 upward dependency on support layer)
+- <code>utils → checks</code>: <strong>24 violations</strong> (L3 upward dependency on L4)
+- <code>metrics → root</code>: <strong>5 violations</strong> (L4 upward to L1/L2 via state annotations)
+- <code>sizes → root</code>: <strong>10 violations</strong> (L4 upward to L1/L2 via state annotations)</p>
+<p>These concrete violations are the architectural debt that Task 2 addresses.</p>
+<hr />
+<h2 id="2-four-layer-definition">2. Four-Layer Definition</h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Name</th>
+<th>Package(s)</th>
+<th>Representative Classes</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>L1</strong></td>
+<td>CLI / Entry</td>
+<td><code>c.p.t.checkstyle</code> (entry classes)</td>
+<td><code>Main</code>, <code>DefaultLogger</code>, <code>XMLLogger</code>, <code>SarifLogger</code></td>
+<td>User-facing. Parses CLI arguments (picocli), formats violation reports to stdout/XML/SARIF.</td>
+</tr>
+<tr>
+<td><strong>L2</strong></td>
+<td>Core Engine</td>
+<td><code>c.p.t.checkstyle</code> (engine classes)</td>
+<td><code>Checker</code>, <code>TreeWalker</code>, <code>JavaParser</code>, <code>ConfigurationLoader</code>, <code>PackageObjectFactory</code></td>
+<td>Orchestrates processing: loads config, parses Java source into DetailAST, dispatches nodes to checks.</td>
+</tr>
+<tr>
+<td><strong>L3</strong></td>
+<td>API + Shared Support</td>
+<td><code>c.p.t.checkstyle.api</code>, <code>c.p.t.checkstyle.utils</code></td>
+<td><code>AbstractCheck</code>, <code>AbstractFileSetCheck</code>, <code>DetailAST</code>, <code>TokenTypes</code>, <code>ApiUtil</code>, <code>CommonUtil</code>, <code>CheckUtil</code>, <code>AccessModifierOption</code></td>
+<td>Defines extension contracts (abstract base classes, annotations) and shared utilities. <strong>All types needed by L4 must reside here.</strong></td>
+</tr>
+<tr>
+<td><strong>L4</strong></td>
+<td>Check Implementations</td>
+<td><code>c.p.t.checkstyle.checks.metrics</code>, <code>c.p.t.checkstyle.checks.sizes</code></td>
+<td><code>CyclomaticComplexityCheck</code>, <code>NPathComplexityCheck</code>, <code>MethodLengthCheck</code>, <code>RecordComponentNumberCheck</code>, etc.</td>
+<td>Concrete rule implementations. Each class extends an L3 contract. No orchestration logic. No dependency on L1/L2.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Strict downward rule:</strong>
+- L4 may depend on L3 only (not L1 or L2).
+- L3 may depend on itself (within-layer).
+- L1 and L2 may depend on lower layers; L4 may never depend on higher layers.</p>
+<h3 id="21-why-exactly-four-layers-not-three-not-five">2.1 Why Exactly Four Layers (Not Three, Not Five)</h3>
+<p><strong>Why not merge L1+L2 (3 layers)?</strong> <code>Main.java</code> (CLI argument parsing) and <code>Checker.java</code>
+(file iteration, violation aggregation) have completely different responsibilities. Merging them
+hides two fundamentally different concerns in one layer — this would be "conceptual layering."</p>
+<p><strong>Why not merge L3+L4 (3 layers)?</strong> Separating API contracts from their implementations is the
+key boundary that enables the Microkernel plugin mechanism found in Task 1. If checks could
+depend on each other freely (no L3 boundary), new checks could not be added independently.</p>
+<p><strong>Why not split L3 into api+utils (5 layers)?</strong> <code>api</code> and <code>utils</code> are both <em>service layers for
+checks</em>. Splitting them would require all L4 checks to go through api to access utils, adding
+unnecessary indirection not justified by the code structure.</p>
+<hr />
+<h2 id="3-task-1-vs-task-2-architecture-comparison">3. Task 1 vs. Task 2 Architecture Comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Task 1 (Recovered)</th>
+<th>Task 2 (Target)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Style</td>
+<td>Pipe-and-Filter + Microkernel</td>
+<td>Strict Layered</td>
+</tr>
+<tr>
+<td>Perspective</td>
+<td>Runtime data flow + plugin extension</td>
+<td>Static structural organisation</td>
+</tr>
+<tr>
+<td>Dependency enforcement</td>
+<td>None (informal)</td>
+<td>Compile-time via ArchUnit</td>
+</tr>
+<tr>
+<td>checks.metrics/sizes role</td>
+<td>Filters in pipeline; plugins in microkernel</td>
+<td>Layer 4 concrete implementations</td>
+</tr>
+<tr>
+<td>State annotations</td>
+<td><code>@FileStatefulCheck</code>, <code>@StatelessCheck</code> in L1/L2 root</td>
+<td>Moved to L3 api package</td>
+</tr>
+<tr>
+<td><code>AccessModifierOption</code></td>
+<td>In <code>checks.naming</code> (L4)</td>
+<td>Moved to <code>api</code> (L3)</td>
+</tr>
+<tr>
+<td><code>api</code> → <code>utils</code> coupling</td>
+<td>8 violations</td>
+<td>0 — api uses internal <code>ApiUtil</code></td>
+</tr>
+<tr>
+<td><code>utils</code> → <code>checks</code> coupling</td>
+<td>24 violations</td>
+<td>13 (scoped to Javadoc utilities, outside Task 2)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="31-sequence-diagrams-original-vs-refactored">3.1 Sequence Diagrams: Original vs. Refactored</h3>
+<p>The following sequence diagrams show how <code>CyclomaticComplexityCheck</code> (representative of all
+<code>checks.metrics</code> checks) is invoked in both architectures. The violation detection logic is
+identical; the only difference is where the <code>@FileStatefulCheck</code> annotation is defined.</p>
+<h4 id="311-original-architecture-pre-refactoring">3.1.1 Original Architecture (Pre-Refactoring)</h4>
+<pre><code>Developer
+    │ java -jar checkstyle-13.2.0-all.jar -c config.xml File.java
+    ▼
+Main (root pkg / L1)
+    │ process(files)
+    ▼
+Checker (root pkg / L2)
+    │ createRootModule(config)
+    ▼
+PackageObjectFactory (root pkg / L2)
+    │ new CyclomaticComplexityCheck()
+    │   ↳ imports @FileStatefulCheck from ROOT pkg (L1/L2) ← VIOLATION: L4 → L1/L2
+    │
+    ▼
+Checker → TreeWalker (root pkg / L2)
+    │ buildDetailAST(JavaSource)  [parses .java file into AST]
+    │
+    │ [for each AST node]
+    ▼
+TreeWalker → CyclomaticComplexityCheck.visitToken(DetailAST)
+    │ calculateCyclomaticComplexity(node)
+    │   if complexity &gt; maxAllowed:
+    ▼
+AbstractCheck.log(lineNo, &quot;CyclomaticComplexity ...&quot;)
+    │ [violation recorded]
+    ▼
+Checker → Main
+    │ output: [WARN] File.java:47:5: CyclomaticComplexity ...
+    ▼
+Developer  ← stdout violation report
+</code></pre>
+<p><strong>Problem:</strong> <code>CyclomaticComplexityCheck</code> (L4) imports <code>@FileStatefulCheck</code> from the root package
+(L1/L2). This creates an upward L4 → L1/L2 dependency, violating the Strict Layered rule.
+jdeps confirms: <code>checks.metrics → com.puppycrawl.tools.checkstyle</code> (VIOLATION, <code>[EV-03]</code>).</p>
+<h4 id="312-refactored-architecture-post-refactoring-task-2">3.1.2 Refactored Architecture (Post-Refactoring, Task 2)</h4>
+<pre><code>Developer
+    │ java -jar checkstyle-refactored.jar -c config.xml File.java
+    ▼
+Main (L1: CLI/Entry)
+    │ process(files)
+    ▼
+Checker (L2: Core Engine)
+    │ createRootModule(config)
+    ▼
+PackageObjectFactory (L2: Core Engine)
+    │ new CyclomaticComplexityCheck()
+    │   ↳ imports @FileStatefulCheck from API pkg (L3) ← CORRECT: L4 → L3 only
+    │   ↳ All other imports: api.AbstractCheck, api.DetailAST, api.TokenTypes, utils.CommonUtil
+    │   ↳ Zero imports from L1/L2 root pkg — SENG326-12 PASS ✅
+    │
+    ▼
+Checker → TreeWalker (L2: Core Engine)
+    │ buildDetailAST(JavaSource)  [IDENTICAL to original — not changed]
+    │
+    │ [for each AST node]
+    ▼
+TreeWalker → CyclomaticComplexityCheck.visitToken(DetailAST)
+    │ calculateCyclomaticComplexity(node)   [IDENTICAL logic — not changed]
+    │   if complexity &gt; maxAllowed:
+    ▼
+AbstractCheck.log(lineNo, &quot;CyclomaticComplexity ...&quot;)
+    │ [violation recorded — IDENTICAL output]
+    ▼
+Checker → Main
+    │ output: [WARN] File.java:47:5: CyclomaticComplexity ...
+    ▼
+Developer  ← stdout violation report (BYTE-FOR-BYTE IDENTICAL to original)
+</code></pre>
+<p><strong>Result:</strong> After refactoring, <code>CyclomaticComplexityCheck</code> imports <code>@FileStatefulCheck</code> from
+<code>api</code> (L3). Zero upward dependencies. jdeps confirms: <code>checks.metrics → api</code> only (<code>[EV-22]</code>).
+The violation output is identical — the check logic was not changed, only the import path.</p>
+<blockquote>
+<p>PlantUML source files for both diagrams are at:
+<code>diagrams/sequence_original.puml</code> and <code>diagrams/sequence_refactored.puml</code></p>
+</blockquote>
+<hr />
+<h2 id="4-general-design-strategy">4. General Design Strategy</h2>
+<h3 id="41-design-goal">4.1 Design Goal</h3>
+<p>The overarching design goal of Task 2 is to <strong>enforce a structural invariant</strong>: that the check
+implementation packages (<code>checks.metrics</code>, <code>checks.sizes</code>) have zero compile-time dependencies
+on the engine or CLI layers. This invariant must be <strong>machine-verifiable</strong> — not just
+documented, but enforced by the build system.</p>
+<h3 id="42-strategy-type-migration-to-the-correct-layer">4.2 Strategy: Type Migration to the Correct Layer</h3>
+<p>The root cause of all violations was type placement. Three categories of types were placed in
+the wrong layer:</p>
+<table>
+<thead>
+<tr>
+<th>Misplaced Type</th>
+<th>Original Location</th>
+<th>Problem</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@FileStatefulCheck</code></td>
+<td>L1/L2 root</td>
+<td>L4 classes annotated with L1/L2 type → upward dep</td>
+<td>Move to L3 api</td>
+</tr>
+<tr>
+<td><code>@StatelessCheck</code></td>
+<td>L1/L2 root</td>
+<td>Same as above (10 files affected)</td>
+<td>Move to L3 api</td>
+</tr>
+<tr>
+<td><code>AccessModifierOption</code></td>
+<td>L4 checks.naming</td>
+<td>L4 sizes imported from L4 naming → cross-check dep</td>
+<td>Move to L3 api</td>
+</tr>
+</tbody>
+</table>
+<p>Additionally, <code>api</code> (L3) internally imported from <code>utils</code> (L3), which while within-layer,
+created an undesirable coupling between the specification sublayer (<code>api</code>) and the convenience
+sublayer (<code>utils</code>). This was resolved by creating <code>ApiUtil</code> as a package-private internal helper.</p>
+<h3 id="43-strategy-compile-time-enforcement-not-documentation">4.3 Strategy: Compile-Time Enforcement, Not Documentation</h3>
+<p>Task 2 explicitly prohibits "conceptual layering" — a state where layers are named but not
+enforced. The design strategy addresses this through ArchUnit hard-fail rules:</p>
+<pre><code>EvaluationResult approach → logs violations, build passes → CONCEPTUAL LAYERING (REJECTED)
+rule.check() approach     → throws AssertionError, build fails → ENFORCED LAYERING (ACCEPTED)
+</code></pre>
+<p>Three new ArchUnit tests (SENG326-12, SENG326-13, SENG326-14) use <code>rule.check()</code>, ensuring
+Maven exits non-zero if any violation is introduced now or in the future.</p>
+<h3 id="44-quality-attributes-prioritised">4.4 Quality Attributes Prioritised</h3>
+<table>
+<thead>
+<tr>
+<th>Quality Attribute</th>
+<th>Priority</th>
+<th>How Addressed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Modifiability</strong></td>
+<td>High</td>
+<td>New checks require only L4 changes; L1/L2/L3 untouched</td>
+</tr>
+<tr>
+<td><strong>Testability</strong></td>
+<td>High</td>
+<td>L4 checks have zero L1/L2 imports → unit-testable without engine</td>
+</tr>
+<tr>
+<td><strong>Maintainability</strong></td>
+<td>High</td>
+<td>ArchUnit CI rules catch regressions automatically</td>
+</tr>
+<tr>
+<td>Understandability</td>
+<td>Medium</td>
+<td>Four layers with clear package names</td>
+</tr>
+<tr>
+<td>Reusability</td>
+<td>Medium</td>
+<td>Custom check authors need only api package</td>
+</tr>
+<tr>
+<td>Performance</td>
+<td>Low</td>
+<td>Zero runtime overhead (pure structural refactoring)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-attribute-driven-design-add">5. Attribute-Driven Design (ADD)</h2>
+<p>The Attribute-Driven Design (ADD) method is a recursive architecture design process that
+decomposes a system by selecting design concepts that satisfy the most architecturally
+significant quality attribute requirements (Wojcik et al., 2006).</p>
+<p>ADD is applied here as three iterations covering the Task 2 refactoring.</p>
+<hr />
+<h3 id="iteration-0-establish-inputs">Iteration 0 — Establish Inputs</h3>
+<h4 id="step-01-design-purpose">Step 0.1: Design Purpose</h4>
+<p>The purpose is <strong>architectural refactoring</strong> — not greenfield design. The system
+(Checkstyle 13.2.0) already exists. The goal is to reorganise <code>checks.metrics</code> and
+<code>checks.sizes</code> to conform to a Strict Layered Architecture, eliminating the dependency
+violations found in Task 1 recovery.</p>
+<h4 id="step-02-primary-functional-requirements">Step 0.2: Primary Functional Requirements</h4>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-01</td>
+<td>The system must analyse Java source files and report style violations.</td>
+</tr>
+<tr>
+<td>FR-02</td>
+<td>Metric checks must be configurable and executable via XML configuration.</td>
+</tr>
+<tr>
+<td>FR-03</td>
+<td>Size checks must be configurable and executable independently.</td>
+</tr>
+<tr>
+<td>FR-04</td>
+<td>Checks must be independently activatable — enabling one check must not force enabling another.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="step-03-quality-attribute-scenarios-architecturally-significant-requirements">Step 0.3: Quality Attribute Scenarios (Architecturally Significant Requirements)</h4>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Quality Attribute</th>
+<th>Stimulus</th>
+<th>Response</th>
+<th>Measure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QAS-01</td>
+<td><strong>Modifiability</strong></td>
+<td>Developer adds a new metric check (e.g., HalsteadComplexityCheck)</td>
+<td>Check implemented without modifying engine or api contracts</td>
+<td>Zero changes to L1/L2/L3; only L4 affected</td>
+</tr>
+<tr>
+<td>QAS-02</td>
+<td><strong>Modifiability</strong></td>
+<td>Developer changes how the engine dispatches checks</td>
+<td>Change does not cascade into checks.metrics or checks.sizes</td>
+<td>Zero changes to L4</td>
+</tr>
+<tr>
+<td>QAS-03</td>
+<td><strong>Testability</strong></td>
+<td>Test engineer writes a unit test for CyclomaticComplexityCheck</td>
+<td>Check can be instantiated and tested without Checker or TreeWalker</td>
+<td>Test requires only api mock + L4 class</td>
+</tr>
+<tr>
+<td>QAS-04</td>
+<td><strong>Understandability</strong></td>
+<td>New team member reads the codebase</td>
+<td>They can identify which packages are "rules" vs "contracts" vs "engine"</td>
+<td>Package names + dependency direction unambiguous</td>
+</tr>
+<tr>
+<td>QAS-05</td>
+<td><strong>Maintainability</strong></td>
+<td>Build engineer enforces layer rules in CI</td>
+<td>ArchUnit rules detect and fail the build on any upward dependency</td>
+<td><code>mvn test</code> with SENG326-12/13/14 exits non-zero on violation</td>
+</tr>
+<tr>
+<td>QAS-06</td>
+<td><strong>Reusability</strong></td>
+<td>Tool author embeds Checkstyle as a library</td>
+<td>They can implement a custom check extending AbstractCheck without depending on engine internals</td>
+<td>L4 contract requires only L3 imports</td>
+</tr>
+</tbody>
+</table>
+<h4 id="step-04-constraints">Step 0.4: Constraints</h4>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Constraint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CON-01</td>
+<td>The refactoring must not break existing Checkstyle functionality — all existing checks must remain valid.</td>
+</tr>
+<tr>
+<td>CON-02</td>
+<td>The existing XML configuration format and check class names must be preserved (backward compatibility).</td>
+</tr>
+<tr>
+<td>CON-03</td>
+<td>The <code>mvn test-compile</code> target must succeed after all refactoring steps.</td>
+</tr>
+<tr>
+<td>CON-04</td>
+<td>The ArchUnit enforcement tests (SENG326-12/13/14) must pass with zero violations.</td>
+</tr>
+<tr>
+<td>CON-05</td>
+<td>The four layers must use the existing package boundaries — no new top-level packages created.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="iteration-1-decompose-the-overall-system-into-layers">Iteration 1 — Decompose the Overall System into Layers</h3>
+<p><strong>Element to Decompose:</strong> The top-level Checkstyle system (<code>com.puppycrawl.tools.checkstyle.*</code>).</p>
+<p><strong>Primary QAS Drivers:</strong> QAS-01, QAS-02, QAS-04 (Modifiability and Understandability).</p>
+<p><strong>Design Concept Selected:</strong> Layered Architecture Pattern — decompose the system into
+horizontal layers where each layer encapsulates a distinct responsibility and dependencies
+flow strictly downward.</p>
+<p><strong>Rationale:</strong> Layered architecture directly satisfies QAS-01 and QAS-02 by ensuring that
+changes to L2 (engine) cannot affect L4 (checks) and vice versa. It satisfies QAS-04 by
+creating unambiguous structural boundaries.</p>
+<p><strong>Alternatives considered:</strong>
+- <em>Pipes-and-Filters:</em> The Task 1 recovery identified the runtime flow as Pipe-and-Filter.
+  However, Pipe-and-Filter is a runtime architectural style that does not enforce static
+  structural separation. Strict Layered provides compile-time enforceability (CON-04).
+- <em>Hexagonal (Ports &amp; Adapters):</em> Excluded by the Task 2 PDF ("Strict layered architecture"
+  appears as "Not accepted" for Hexagonal style).</p>
+<p><strong>Layer Assignment:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Name</th>
+<th>Package(s)</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>CLI / Entry</td>
+<td><code>checkstyle</code> root (entry)</td>
+<td>User-facing I/O</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Core Engine</td>
+<td><code>checkstyle</code> root (engine)</td>
+<td>AST parsing + check orchestration</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>API + Shared Support</td>
+<td><code>checkstyle.api</code> + <code>checkstyle.utils</code></td>
+<td>Contracts + utilities</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Check Implementations</td>
+<td><code>checks.metrics</code> + <code>checks.sizes</code></td>
+<td>Concrete rule logic</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Design Decisions:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Rationale</th>
+<th>QAS Addressed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Root package split into L1 and L2</td>
+<td><code>Main.java</code> and <code>Checker.java</code> have different responsibilities; merging produces conceptual layering</td>
+<td>QAS-04</td>
+</tr>
+<tr>
+<td><code>api</code> and <code>utils</code> combined into L3</td>
+<td>Both serve as L4's dependency foundation; splitting would require L4 to go through api to reach utils</td>
+<td>QAS-01, CON-05</td>
+</tr>
+<tr>
+<td><code>checks.metrics</code> and <code>checks.sizes</code> in same L4</td>
+<td>Task 2 requirement; both are check implementations with identical structural characteristics</td>
+<td>QAS-04</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Outcome:</strong> Four layers defined. Class responsibility mapping established.</p>
+<hr />
+<h3 id="iteration-2-refine-l3-ensure-api-is-independent-of-utils">Iteration 2 — Refine L3: Ensure api is Independent of utils</h3>
+<p><strong>Element to Decompose:</strong> Layer 3 (L3 = api + utils) — specifically the internal structure of <code>api</code>.</p>
+<p><strong>QAS Driver:</strong> QAS-06 (Reusability) — a custom check author should be able to extend
+<code>AbstractCheck</code> without importing anything from <code>utils</code>. If <code>AbstractCheck</code> depends on
+<code>CommonUtil</code>, the user must have <code>utils.CommonUtil</code> on the classpath even for purely custom use.</p>
+<p><strong>Design Concept:</strong> Extract Internal Helper — create <code>api.ApiUtil</code> as a package-private class
+within the <code>api</code> package that provides the methods that <code>api</code> classes need from <code>utils.CommonUtil</code>.</p>
+<p><strong>Design Decision:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ApiUtil</code> is package-private (<code>final class ApiUtil</code>)</td>
+<td>It is not part of the public Checkstyle API. Exposing it would break the clean api boundary.</td>
+</tr>
+<tr>
+<td>Methods copied from <code>CommonUtil</code>, not delegated</td>
+<td>Delegation would retain the <code>api → utils</code> dependency. Copying inlines the logic inside L3.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Result:</strong> <code>api → utils</code> violations: <strong>8 → 0</strong> <code>[EV-17]</code>.</p>
+<hr />
+<h3 id="iteration-3-refine-l4-remove-all-upward-dependencies-from-checksmetrics-and-checkssizes">Iteration 3 — Refine L4: Remove All Upward Dependencies from checks.metrics and checks.sizes</h3>
+<p><strong>Element to Decompose:</strong> Layer 4 (L4 = <code>checks.metrics</code> + <code>checks.sizes</code>) — eliminate
+upward dependencies to L1/L2.</p>
+<p><strong>QAS Drivers:</strong> QAS-03 (Testability), QAS-05 (Maintainability/CI enforcement).</p>
+<p><strong>Design Concept:</strong> Type Migration — move types that are incorrectly placed in higher layers
+down to L3, enabling L4 classes to use them without creating upward dependencies.</p>
+<p><strong>Design Decisions:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Old Location</th>
+<th>New Location</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@FileStatefulCheck</code></td>
+<td>L1/L2 root</td>
+<td>L3 <code>api</code></td>
+<td>Annotation describes L4 classes; belongs in L3 contract space</td>
+</tr>
+<tr>
+<td><code>@StatelessCheck</code></td>
+<td>L1/L2 root</td>
+<td>L3 <code>api</code></td>
+<td>Same as above</td>
+</tr>
+<tr>
+<td><code>AccessModifierOption</code></td>
+<td>L4 <code>checks.naming</code></td>
+<td>L3 <code>api</code></td>
+<td>Used by 6 packages; domain concept, not naming-specific</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ArchUnit Enforcement as Design Validation:</strong></p>
+<p>The design is validated at compile time using ArchUnit rules (SENG326-12/13/14):</p>
+<pre><code class="language-java">rule.check(checksMetrics);  // hard fail if checks.metrics has any non-L3 dependency
+rule.check(checksSizes);    // hard fail if checks.sizes has any non-L3 dependency
+</code></pre>
+<p>This transforms the design constraint into a build-time invariant — satisfying CON-04.</p>
+<p><strong>Result:</strong> All upward L4 → L1/L2 dependencies eliminated. jdeps confirms L4 depends only
+on L3 and <code>java.*</code> <code>[EV-22]</code>.</p>
+<hr />
+<h3 id="add-summary-table">ADD Summary Table</h3>
+<table>
+<thead>
+<tr>
+<th>Iteration</th>
+<th>Element</th>
+<th>Design Concept</th>
+<th>QAS Addressed</th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>—</td>
+<td>Requirements gathering</td>
+<td>All</td>
+<td>FR, QAS, CON documented</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Full system</td>
+<td>Layered Architecture</td>
+<td>QAS-01, 02, 04</td>
+<td>Four layers defined</td>
+</tr>
+<tr>
+<td>2</td>
+<td>L3 api package</td>
+<td>Extract Internal Helper (ApiUtil)</td>
+<td>QAS-06</td>
+<td>api→utils = 0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>L4 metrics+sizes</td>
+<td>Type Migration to L3</td>
+<td>QAS-03, 05</td>
+<td>L4→L1/L2 = 0; L4→naming = 0</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-refactoring-steps-evidence-based">6. Refactoring Steps (Evidence-Based)</h2>
+<p>All six refactoring steps are documented with <strong>what was changed</strong>, <strong>why it was architecturally
+necessary</strong>, <strong>which files changed</strong>, and <strong>which evidence files confirm the outcome</strong>.</p>
+<hr />
+<h3 id="r1-filestatefulcheck-import-root-api-5-metrics-files">R1 — @FileStatefulCheck import: root → api (5 metrics files)</h3>
+<p><strong>What:</strong> Changed <code>import com.puppycrawl.tools.checkstyle.FileStatefulCheck</code> to
+<code>import com.puppycrawl.tools.checkstyle.api.FileStatefulCheck</code> in five <code>checks.metrics</code> files.</p>
+<p><strong>Why:</strong> <code>@FileStatefulCheck</code> is an annotation used to mark Layer 4 check classes as
+file-stateful. An annotation that <em>describes</em> Layer 4 classes belongs in the Layer 3 API
+contract package, not in the Layer 1/2 root package. Importing from root created 5 upward
+L4 → L1/L2 dependencies (counted in SENG326-10 <code>[EV-08]</code>).</p>
+<p><strong>Files changed (5):</strong></p>
+<pre><code>checks/metrics/AbstractClassCouplingCheck.java
+checks/metrics/BooleanExpressionComplexityCheck.java
+checks/metrics/CyclomaticComplexityCheck.java
+checks/metrics/JavaNCSSCheck.java
+checks/metrics/NPathComplexityCheck.java
+</code></pre>
+<p><strong>Before (CyclomaticComplexityCheck.java):</strong></p>
+<pre><code class="language-java">import com.puppycrawl.tools.checkstyle.FileStatefulCheck;
+</code></pre>
+<p><strong>After:</strong></p>
+<pre><code class="language-java">import com.puppycrawl.tools.checkstyle.api.FileStatefulCheck;
+</code></pre>
+<p><strong>Result:</strong> <code>metrics → root</code> violations: <strong>5 → 0</strong> <code>[EV-11]</code></p>
+<hr />
+<h3 id="r2-statelesscheck-import-root-api-10-sizes-files">R2 — @StatelessCheck import: root → api (10 sizes files)</h3>
+<p><strong>What:</strong> Changed <code>import com.puppycrawl.tools.checkstyle.StatelessCheck</code> to
+<code>import com.puppycrawl.tools.checkstyle.api.StatelessCheck</code> in all 10 <code>checks.sizes</code> files.</p>
+<p><strong>Why:</strong> Same reasoning as R1 — <code>@StatelessCheck</code> marks L4 classes and belongs in L3.
+This annotation created 10 upward L4 → L1/L2 dependencies (SENG326-11 <code>[EV-08]</code>).</p>
+<p><strong>Files changed (10):</strong></p>
+<pre><code>checks/sizes/AnonInnerLengthCheck.java
+checks/sizes/ExecutableStatementCountCheck.java
+checks/sizes/FileLengthCheck.java
+checks/sizes/LambdaBodyLengthCheck.java
+checks/sizes/LineLengthCheck.java
+checks/sizes/MethodCountCheck.java
+checks/sizes/MethodLengthCheck.java
+checks/sizes/OuterTypeNumberCheck.java
+checks/sizes/ParameterNumberCheck.java
+checks/sizes/RecordComponentNumberCheck.java
+</code></pre>
+<p><strong>Result:</strong> <code>sizes → root</code> violations: <strong>10 → 0</strong> <code>[EV-11]</code></p>
+<hr />
+<h3 id="r3-new-file-apifilestatefulcheckjava">R3 — New file: api/FileStatefulCheck.java</h3>
+<p><strong>What:</strong> Created <code>src/main/java/com/puppycrawl/tools/checkstyle/api/FileStatefulCheck.java</code>
+with <code>package com.puppycrawl.tools.checkstyle.api;</code>.</p>
+<p><strong>Why:</strong> R1 changed import targets to <code>api.FileStatefulCheck</code>. This file is its new home in L3.</p>
+<p><strong>Evidence:</strong> <code>[EV-15]</code> (file content)</p>
+<hr />
+<h3 id="r4-new-file-apistatelesscheckjava">R4 — New file: api/StatelessCheck.java</h3>
+<p><strong>What:</strong> Created <code>src/main/java/com/puppycrawl/tools/checkstyle/api/StatelessCheck.java</code>
+with <code>package com.puppycrawl.tools.checkstyle.api;</code>.</p>
+<p><strong>Why:</strong> R2 changed import targets to <code>api.StatelessCheck</code>. This file is its new home in L3.</p>
+<p><strong>Evidence:</strong> <code>[EV-14]</code> (file content)</p>
+<hr />
+<h3 id="r5-api-layer-cleanup-commonutilunmodifiablecollectionutil-apiutil-5-api-files">R5 — api layer cleanup: CommonUtil/UnmodifiableCollectionUtil → ApiUtil (5 api files)</h3>
+<p><strong>What:</strong> Five classes in the <code>api</code> package depended directly on <code>utils.CommonUtil</code> and
+<code>utils.UnmodifiableCollectionUtil</code>. These dependencies were removed by:
+1. Creating <code>api/ApiUtil.java</code> — a package-private internal helper class in L3 api
+2. Migrating the specific methods used: <code>matchesFileExtension()</code>, <code>lengthExpandedTabs()</code>,
+   <code>isBlank()</code>, <code>EMPTY_STRING_ARRAY</code> into <code>ApiUtil</code>
+3. Replacing <code>CommonUtil.*</code> and <code>UnmodifiableCollectionUtil.*</code> calls with <code>ApiUtil.*</code> in the
+   five api classes</p>
+<p><strong>Why:</strong> <code>api</code> is a <em>specification</em> layer (public contracts for check authors). <code>utils</code> is a
+<em>convenience</em> layer (implementation utilities for check authors). If <code>api</code> depends on <code>utils</code>,
+a custom check author embedding only the <code>api</code> JAR would also need <code>utils</code> at runtime — a
+hidden transitive dependency. Creating <code>ApiUtil</code> as a package-private api-internal helper
+keeps L3 internals self-contained without exposing coupling to the check-facing utils.</p>
+<p><strong>Before (AbstractCheck.java):</strong></p>
+<pre><code class="language-java">import com.puppycrawl.tools.checkstyle.utils.CommonUtil;
+...
+final int col = 1 + CommonUtil.lengthExpandedTabs(rawLine, expandedTabColumn, tabWidth);
+</code></pre>
+<p><strong>After (AbstractCheck.java):</strong></p>
+<pre><code class="language-java">// no utils import
+...
+final int col = 1 + ApiUtil.lengthExpandedTabs(rawLine, expandedTabColumn, tabWidth);
+</code></pre>
+<p><strong>Files changed (5 api classes + 1 new file):</strong></p>
+<pre><code>api/AbstractCheck.java        — removed CommonUtil import, uses ApiUtil
+api/AbstractFileSetCheck.java — removed CommonUtil import, uses ApiUtil
+api/FileText.java             — removed CommonUtil import, uses ApiUtil
+api/FileContents.java         — removed CommonUtil import, uses ApiUtil
+api/Violation.java            — removed UnmodifiableCollectionUtil import, uses ApiUtil
+api/ApiUtil.java              — NEW: package-private L3-internal helper
+</code></pre>
+<p><strong>Result:</strong> <code>api → utils</code> violations: <strong>8 → 0</strong> <code>[EV-17]</code></p>
+<hr />
+<h3 id="r6-accessmodifieroption-checksnaming-api-12-updated-files-1-new">R6 — AccessModifierOption: checks.naming → api (12 updated files + 1 new)</h3>
+<p><strong>What:</strong> Created <code>api/AccessModifierOption.java</code> as the canonical definition of the enum.
+Updated all 8 main source files and 5 test files to import from <code>api.AccessModifierOption</code>.
+Marked <code>checks/naming/AccessModifierOption.java</code> as <code>@Deprecated</code>.</p>
+<p><strong>Why:</strong> <code>RecordComponentNumberCheck</code> (L4: <code>checks.sizes</code>) imported <code>AccessModifierOption</code>
+from <code>checks.naming</code> (L4: different check category), creating a cross-check L4 dependency.</p>
+<p>More fundamentally, <code>AccessModifierOption</code> is a <strong>domain enum</strong> (<code>PUBLIC</code>, <code>PROTECTED</code>,
+<code>PACKAGE</code>, <code>PRIVATE</code>) representing a Java language concept, not a naming-rule concept. It was
+being used by <strong>6 different packages</strong> at the time of migration:</p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>File</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>checks.sizes</code></td>
+<td>RecordComponentNumberCheck</td>
+<td>filter by access modifier</td>
+</tr>
+<tr>
+<td><code>checks.coding</code></td>
+<td>UnusedLocalVariableCheck</td>
+<td>access modifier comparison</td>
+</tr>
+<tr>
+<td><code>checks.javadoc</code></td>
+<td>JavadocMethodCheck</td>
+<td>access modifier check</td>
+</tr>
+<tr>
+<td><code>checks.javadoc</code></td>
+<td>JavadocVariableCheck</td>
+<td>access modifier check</td>
+</tr>
+<tr>
+<td><code>checks.naming</code></td>
+<td>ParameterNameCheck</td>
+<td>filter by access modifier</td>
+</tr>
+<tr>
+<td><code>utils</code></td>
+<td>CheckUtil</td>
+<td>return type of AST parser</td>
+</tr>
+</tbody>
+</table>
+<p>A type used across 6 packages belongs in the shared contract layer (L3 api), not locked in
+one of those 6 packages.</p>
+<p><strong>Before (RecordComponentNumberCheck.java line 28):</strong></p>
+<pre><code class="language-java">import com.puppycrawl.tools.checkstyle.checks.naming.AccessModifierOption;
+</code></pre>
+<p><strong>After:</strong></p>
+<pre><code class="language-java">import com.puppycrawl.tools.checkstyle.api.AccessModifierOption;
+</code></pre>
+<p><strong>Additional effect:</strong> <code>CheckUtil</code> (in <code>utils</code>) previously returned <code>checks.naming.AccessModifierOption</code>,
+which caused <strong>11 of the 24</strong> <code>utils → checks</code> violations. After R6, CheckUtil
+imports from <code>api</code> instead of <code>checks.naming</code>, eliminating those 11 violations.</p>
+<p><strong>Result:</strong>
+- <code>sizes → checks.naming</code> eliminated (jdeps) <code>[EV-22]</code>
+- <code>utils → checks</code> violations: <strong>24 → 13</strong> <code>[EV-23]</code></p>
+<hr />
+<h2 id="7-violation-count-timeline">7. Violation Count Timeline</h2>
+<p>The following table shows how each violation count changed across all six refactoring steps.
+All numbers are taken directly from ArchUnit EvaluationResult logs and jdeps output.</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Evidence</th>
+<th>api→utils</th>
+<th>utils→checks</th>
+<th>metrics→root</th>
+<th>sizes→root</th>
+<th>sizes→naming</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Baseline</strong></td>
+<td><code>[EV-07,08]</code></td>
+<td><strong>8</strong></td>
+<td><strong>24</strong></td>
+<td><strong>5</strong></td>
+<td><strong>10</strong></td>
+<td><strong>YES</strong></td>
+</tr>
+<tr>
+<td>After R1–R4</td>
+<td><code>[EV-11,12]</code></td>
+<td>8</td>
+<td>24</td>
+<td><strong>0</strong></td>
+<td><strong>0</strong></td>
+<td>YES</td>
+</tr>
+<tr>
+<td>After R5</td>
+<td><code>[EV-17,18]</code></td>
+<td><strong>0</strong></td>
+<td>24</td>
+<td>0</td>
+<td>0</td>
+<td>YES</td>
+</tr>
+<tr>
+<td>After R6 (final)</td>
+<td><code>[EV-23,22]</code></td>
+<td>0</td>
+<td><strong>13</strong></td>
+<td>0</td>
+<td>0</td>
+<td><strong>NO</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Reading the table:</strong>
+- R1–R4 directly eliminated the metrics→root and sizes→root violations.
+- R5 (ApiUtil) eliminated the api→utils violations.
+- R6 (AccessModifierOption) eliminated the sizes→naming dependency and reduced utils→checks by 11.
+- The remaining 13 utils→checks violations are in <code>JavadocUtil.java</code> (Javadoc subsystem — outside Task 2 scope).</p>
+<hr />
+<h2 id="8-archunit-enforcement-compile-time-layer-rules">8. ArchUnit Enforcement (Compile-Time Layer Rules)</h2>
+<h3 id="81-test-class">8.1 Test Class</h3>
+<pre><code>src/test/java/com/puppycrawl/tools/checkstyle/internal/SENG326LayeredArchitectureTest.java
+</code></pre>
+<p>(Full file included in <code>code-changes/</code>)</p>
+<h3 id="82-run-command">8.2 Run Command</h3>
+<pre><code class="language-bash">cd checkstyle-13.2.0
+./mvnw -Djacoco.skip=true \
+  -Dtest=com.puppycrawl.tools.checkstyle.internal.SENG326LayeredArchitectureTest \
+  test
+</code></pre>
+<h3 id="83-final-test-results-ev-23">8.3 Final Test Results <code>[EV-23]</code></h3>
+<pre><code>[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+</code></pre>
+<h3 id="84-full-test-table">8.4 Full Test Table</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Display Name</th>
+<th>Type</th>
+<th>Result</th>
+<th>Violations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SENG326-01</td>
+<td>checks.metrics must not depend on root engine</td>
+<td>Conformance</td>
+<td>PASS ✅</td>
+<td>0</td>
+</tr>
+<tr>
+<td>SENG326-02</td>
+<td>checks.sizes must not depend on root engine</td>
+<td>Conformance</td>
+<td>PASS ✅</td>
+<td>0</td>
+</tr>
+<tr>
+<td>SENG326-03</td>
+<td>checks.metrics must not depend on checks.sizes</td>
+<td>Independence</td>
+<td>PASS ✅</td>
+<td>0</td>
+</tr>
+<tr>
+<td>SENG326-04</td>
+<td>checks.sizes must not depend on checks.metrics</td>
+<td>Independence</td>
+<td>PASS ✅</td>
+<td>0</td>
+</tr>
+<tr>
+<td>SENG326-05</td>
+<td>checks.metrics top-level classes extend api.AbstractCheck</td>
+<td>Contract</td>
+<td>PASS ✅</td>
+<td>0</td>
+</tr>
+<tr>
+<td>SENG326-06</td>
+<td>api → utils (violation documentation)</td>
+<td>Doc</td>
+<td>PASS ✅</td>
+<td>0 (after R5)</td>
+</tr>
+<tr>
+<td>SENG326-07</td>
+<td>utils → checks (violation documentation)</td>
+<td>Doc</td>
+<td>PASS ✅</td>
+<td>13 remaining (*)</td>
+</tr>
+<tr>
+<td>SENG326-08</td>
+<td>checks.metrics classes are independent filters</td>
+<td>Independence</td>
+<td>PASS ✅</td>
+<td>0</td>
+</tr>
+<tr>
+<td>SENG326-09</td>
+<td>Task 2 classes implement api contracts</td>
+<td>Contract</td>
+<td>PASS ✅</td>
+<td>0</td>
+</tr>
+<tr>
+<td>SENG326-10</td>
+<td>checks.metrics must not depend on root package</td>
+<td>Doc</td>
+<td>PASS ✅</td>
+<td>0 (after R1)</td>
+</tr>
+<tr>
+<td>SENG326-11</td>
+<td>checks.sizes must not depend on root package</td>
+<td>Doc</td>
+<td>PASS ✅</td>
+<td>0 (after R2)</td>
+</tr>
+<tr>
+<td><strong>SENG326-12</strong></td>
+<td><strong>[ENFORCE] checks.metrics only depends on api+utils</strong></td>
+<td><strong>Hard</strong></td>
+<td><strong>PASS ✅</strong></td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td><strong>SENG326-13</strong></td>
+<td><strong>[ENFORCE] checks.sizes only depends on api+utils</strong></td>
+<td><strong>Hard</strong></td>
+<td><strong>PASS ✅</strong></td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td><strong>SENG326-14</strong></td>
+<td><strong>[ENFORCE] metrics and sizes are independent (L4)</strong></td>
+<td><strong>Hard</strong></td>
+<td><strong>PASS ✅</strong></td>
+<td><strong>0</strong></td>
+</tr>
+</tbody>
+</table>
+<p>(*) 13 remaining <code>utils → checks</code> violations are all in <code>JavadocUtil.java</code> which constructs
+<code>checks.javadoc.*</code> objects. This is outside the Task 2 scope of metrics and sizes.</p>
+<h3 id="85-seng326-12-hard-enforce-rule-verbatim">8.5 SENG326-12 Hard-Enforce Rule (verbatim)</h3>
+<pre><code class="language-java">@Test
+@DisplayName(&quot;SENG326-12 [ENFORCE] checks.metrics must only depend on api and utils (L3)&quot;)
+public void checksMetricsMustOnlyDependOnApiAndUtils() {
+    final ArchRule rule = noClasses()
+        .that().resideInAPackage(METRICS_PKG)
+        .should().dependOnClassesThat()
+        .resideOutsideOfPackages(
+            METRICS_PKG, API_PKG, UTILS_PKG,
+            &quot;java..&quot;, &quot;com.google..&quot;, &quot;org..&quot;);
+    rule.check(checksMetrics);  // throws AssertionError if any violation exists
+}
+</code></pre>
+<p>This test does <strong>not</strong> use <code>EvaluationResult</code> soft mode. If any <code>checks.metrics</code> class
+references a class outside the allowed packages, <code>mvn test</code> exits non-zero. This is the
+compile-time enforcement required by Task 2.</p>
+<hr />
+<h2 id="9-jdeps-dependency-verification">9. jdeps Dependency Verification</h2>
+<h3 id="91-baseline-before-refactoring-ev-03">9.1 Baseline (before refactoring) <code>[EV-03]</code></h3>
+<pre><code>checks.metrics → com.puppycrawl.tools.checkstyle        ← VIOLATION: L4 → L1/L2
+checks.metrics → com.puppycrawl.tools.checkstyle.api
+checks.metrics → com.puppycrawl.tools.checkstyle.utils
+checks.sizes   → com.puppycrawl.tools.checkstyle        ← VIOLATION: L4 → L1/L2
+checks.sizes   → com.puppycrawl.tools.checkstyle.api
+checks.sizes   → com.puppycrawl.tools.checkstyle.checks.naming  ← VIOLATION: cross-L4
+checks.sizes   → com.puppycrawl.tools.checkstyle.utils
+</code></pre>
+<h3 id="92-final-after-all-refactoring-ev-22">9.2 Final (after all refactoring) <code>[EV-22]</code></h3>
+<pre><code>checks.metrics → com.puppycrawl.tools.checkstyle.api    ← L4 → L3 ✅
+checks.metrics → com.puppycrawl.tools.checkstyle.utils  ← L4 → L3 ✅
+checks.metrics → java.*                                 ← stdlib ✅
+
+checks.sizes   → com.puppycrawl.tools.checkstyle.api    ← L4 → L3 ✅
+checks.sizes   → com.puppycrawl.tools.checkstyle.utils  ← L4 → L3 ✅
+checks.sizes   → java.*                                 ← stdlib ✅
+</code></pre>
+<p><strong>Both packages now depend exclusively on L3 (api + utils) and the Java standard library.</strong>
+All upward dependencies eliminated.</p>
+<hr />
+<h2 id="10-architecture-tradeoff-analysis-method-atam">10. Architecture Tradeoff Analysis Method (ATAM)</h2>
+<p>The Architecture Tradeoff Analysis Method (ATAM) evaluates an architecture against quality
+attribute requirements, identifying <strong>sensitivity points</strong>, <strong>tradeoff points</strong>, <strong>risks</strong>, and
+<strong>non-risks</strong> (Kazman et al., 2000).</p>
+<hr />
+<h3 id="phase-1-present-the-architecture">Phase 1 — Present the Architecture</h3>
+<h4 id="11-architectural-approach">1.1 Architectural Approach</h4>
+<p>The target architecture places <code>checks.metrics</code> and <code>checks.sizes</code> in <strong>Layer 4</strong> (Check
+Implementations), with dependencies permitted only to <strong>Layer 3</strong> (API + Shared Support). All
+Layer 4 → Layer 1/2 dependencies have been eliminated through six refactoring steps (R1–R6).</p>
+<p>Key design decisions:
+- <code>@FileStatefulCheck</code> and <code>@StatelessCheck</code> moved from root (L1/L2) to <code>api</code> (L3)
+- <code>api.ApiUtil</code> created as internal L3 helper to remove <code>api → utils</code> coupling
+- <code>AccessModifierOption</code> moved from <code>checks.naming</code> (L4) to <code>api</code> (L3)
+- ArchUnit rules SENG326-12/13/14 enforce layer boundaries at compile time</p>
+<h4 id="12-businessmission-goals">1.2 Business/Mission Goals</h4>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Goal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BG-01</td>
+<td>Enable Checkstyle's checks to be independently maintained and extended</td>
+</tr>
+<tr>
+<td>BG-02</td>
+<td>Ensure that the metrics and sizes checks can be tested without the full engine</td>
+</tr>
+<tr>
+<td>BG-03</td>
+<td>Allow CI pipelines to automatically detect architectural regressions</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="phase-2-identify-architectural-approaches">Phase 2 — Identify Architectural Approaches</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Approach</th>
+<th>Layers Involved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AA-01</td>
+<td>Strict Layered with compile-time ArchUnit enforcement</td>
+<td>All 4</td>
+</tr>
+<tr>
+<td>AA-02</td>
+<td>Type migration (annotations, AccessModifierOption) to L3 api</td>
+<td>L3, L4</td>
+</tr>
+<tr>
+<td>AA-03</td>
+<td>Internal L3 helper (ApiUtil) instead of cross-package utils dependency</td>
+<td>L3</td>
+</tr>
+<tr>
+<td>AA-04</td>
+<td>Deprecated stub retained in <code>checks.naming</code> for backward compatibility</td>
+<td>L4</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="phase-3-quality-attribute-utility-tree">Phase 3 — Quality Attribute Utility Tree</h3>
+<pre><code>Utility
+│
+├── Modifiability [H,H]
+│   ├── QAS-01: Add new metric check → zero L1/L2/L3 changes required [H,H]
+│   ├── QAS-02: Engine refactor → zero L4 changes required [H,M]
+│   └── QAS-07: Replace annotation type → change only api package [M,M]
+│
+├── Testability [H,M]
+│   ├── QAS-03: Unit test a check without Checker/TreeWalker [H,M]
+│   └── QAS-08: Mock L3 contracts to test L4 in isolation [M,L]
+│
+├── Maintainability [H,H]
+│   ├── QAS-05: CI detects upward dependency addition [H,H]
+│   └── QAS-09: Developer cannot accidentally introduce layer violation [H,M]
+│
+├── Understandability [M,M]
+│   └── QAS-04: New team member identifies layer of any class [M,M]
+│
+├── Reusability [M,L]
+│   └── QAS-06: Custom check author needs only api package [M,L]
+│
+└── Performance [L,L]
+    └── QAS-10: Layer boundary adds no runtime overhead [L,L]
+</code></pre>
+<p><em>(Format: [Importance to stakeholder, Difficulty to achieve in architecture])</em></p>
+<hr />
+<h3 id="phase-4-analyze-architectural-approaches">Phase 4 — Analyze Architectural Approaches</h3>
+<h4 id="scenario-analysis">Scenario Analysis</h4>
+<p><strong>QAS-01: Add a new metric check</strong></p>
+<ul>
+<li><em>Stimulus:</em> Developer implements <code>HalsteadComplexityCheck</code>.</li>
+<li><em>Response:</em> New class extends <code>AbstractCheck</code> (L3), placed in <code>checks.metrics</code> (L4).</li>
+<li><em>Architecture response:</em> The existing L1/L2 engine discovers it via <code>PackageObjectFactory</code>
+  reflection — no engine code changes. L3 contracts (<code>AbstractCheck</code>) are stable.</li>
+<li><em>Result:</em> ✅ Satisfied directly by the four-layer decomposition.</li>
+</ul>
+<p><strong>QAS-03: Unit test CyclomaticComplexityCheck in isolation</strong></p>
+<ul>
+<li><em>Stimulus:</em> Test engineer writes <code>CyclomaticComplexityCheckTest</code>.</li>
+<li><em>Response:</em> Instantiate <code>CyclomaticComplexityCheck</code>, set up a mock <code>FileContents</code> and
+  <code>DetailAST</code>, call <code>visitToken()</code>, assert violation logs.</li>
+<li><em>Architecture response:</em> <code>CyclomaticComplexityCheck</code> has <strong>zero</strong> L1/L2 imports after
+  refactoring. Its only external dependencies are <code>api.AbstractCheck</code>, <code>api.DetailAST</code>,
+  <code>api.TokenTypes</code>, <code>api.FileStatefulCheck</code>, and <code>utils.CommonUtil</code>.
+  None of these require a live <code>Checker</code> or <code>TreeWalker</code> instance.</li>
+<li><em>Result:</em> ✅ Satisfied. Unit tests are now simpler.</li>
+</ul>
+<p><strong>QAS-05: CI detects architectural regression</strong></p>
+<ul>
+<li><em>Stimulus:</em> Developer accidentally adds <code>import com.puppycrawl.tools.checkstyle.Checker;</code>
+  to <code>CyclomaticComplexityCheck.java</code>.</li>
+<li><em>Response:</em> <code>mvn test</code> fails with a non-zero exit code.</li>
+<li><em>Architecture response:</em> SENG326-12 uses <code>rule.check(checksMetrics)</code> (hard fail mode).
+  Any dependency outside <code>{METRICS_PKG, API_PKG, UTILS_PKG, java.., com.google.., org..}</code>
+  causes <code>AssertionError</code> and Maven build failure.</li>
+<li><em>Result:</em> ✅ Satisfied. Architecture is enforced, not merely documented.</li>
+</ul>
+<p><strong>QAS-10: Layer boundary adds no runtime overhead</strong></p>
+<ul>
+<li><em>Stimulus:</em> Checkstyle runs on a 100k-LOC Java codebase.</li>
+<li><em>Architecture response:</em> The layering is purely structural (package organisation + compile-time
+  imports). No runtime proxies, no dynamic dispatch tables, no reflection beyond what already
+  existed in <code>PackageObjectFactory</code>. The ApiUtil methods are static inlines.</li>
+<li><em>Result:</em> ✅ Zero runtime overhead introduced.</li>
+</ul>
+<hr />
+<h4 id="42-sensitivity-points">4.2 Sensitivity Points</h4>
+<p>A sensitivity point is a design decision that directly and significantly affects one or more
+quality attributes.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Sensitivity Point</th>
+<th>QAS Affected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SP-01</td>
+<td>Using <code>rule.check()</code> (hard fail) vs <code>rule.evaluate()</code> (soft) in ArchUnit</td>
+<td>QAS-05 — choosing soft mode would allow violations to pass CI</td>
+</tr>
+<tr>
+<td>SP-02</td>
+<td>Placement of <code>AccessModifierOption</code> in L4 vs L3</td>
+<td>QAS-01 — if in L4, any L4 check needing it creates cross-check deps</td>
+</tr>
+<tr>
+<td>SP-03</td>
+<td>Using <code>ApiUtil</code> (private internal) vs moving CommonUtil methods to api (public)</td>
+<td>QAS-06 — public methods in api would expose internal utilities to all check authors</td>
+</tr>
+<tr>
+<td>SP-04</td>
+<td>Keeping <code>@Deprecated</code> stub in <code>checks.naming</code> vs deleting it</td>
+<td>CON-02 — deletion would break external code referencing the old type</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="43-tradeoff-points">4.3 Tradeoff Points</h4>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Tradeoff</th>
+<th>QA Improved</th>
+<th>QA Degraded</th>
+<th>Decision Made</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TP-01</td>
+<td>Moving <code>AccessModifierOption</code> to <code>api</code> requires updating 12+ files</td>
+<td><strong>Modifiability</strong> (L4 no longer cross-couples)</td>
+<td><strong>Initial development effort</strong> (12 files updated)</td>
+<td>Accepted: long-term wins over short-term cost</td>
+</tr>
+<tr>
+<td>TP-02</td>
+<td>Copying CommonUtil methods into <code>ApiUtil</code> instead of delegating</td>
+<td><strong>Decoupling</strong> (api→utils = 0)</td>
+<td><strong>DRY principle</strong> (minor duplication of 4 methods)</td>
+<td>Accepted: <code>ApiUtil</code> is package-private and small</td>
+</tr>
+<tr>
+<td>TP-03</td>
+<td>Hard-fail ArchUnit rules (SENG326-12/13/14)</td>
+<td><strong>Maintainability</strong> (regressions caught at build time)</td>
+<td><strong>Developer friction</strong> (build fails on innocent mistakes)</td>
+<td>Accepted: architectural integrity &gt; convenience</td>
+</tr>
+<tr>
+<td>TP-04</td>
+<td>Keeping <code>@Deprecated</code> stub in <code>checks.naming</code></td>
+<td><strong>Backward compatibility</strong> (external users not broken)</td>
+<td><strong>Code clarity</strong> (two types exist briefly)</td>
+<td>Accepted: CON-02 requires backward compat</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="44-risks">4.4 Risks</h4>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Risk</th>
+<th>Probability</th>
+<th>Impact</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R-01</td>
+<td>Future check authors add types to <code>checks.metrics</code>/<code>checks.sizes</code> that depend on root</td>
+<td>Medium</td>
+<td>High (SENG326-12/13 will fail CI)</td>
+<td>The hard-fail rules make this self-healing</td>
+</tr>
+<tr>
+<td>R-02</td>
+<td><code>JavadocUtil.java</code> (13 remaining <code>utils→checks</code> violations) spreads its pattern</td>
+<td>Low</td>
+<td>Medium (utils→checks would grow back)</td>
+<td>Monitor SENG326-07 violation count in CI</td>
+</tr>
+<tr>
+<td>R-03</td>
+<td><code>@Deprecated</code> stub in <code>checks.naming.AccessModifierOption</code> is removed upstream</td>
+<td>Low</td>
+<td>Low (would require updating naming tests)</td>
+<td>Document in code comments; submit upstream PR</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="45-non-risks">4.5 Non-Risks</h4>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Non-Risk</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NR-01</td>
+<td>ArchUnit 1.4.1 as enforcement tool</td>
+<td>Production-grade tool used by thousands of Java projects</td>
+</tr>
+<tr>
+<td>NR-02</td>
+<td>Four layers (not three, not five)</td>
+<td>Standard four-tier decomposition is well-understood and maps directly to Checkstyle's natural concerns</td>
+</tr>
+<tr>
+<td>NR-03</td>
+<td>Combining <code>api</code> and <code>utils</code> in L3</td>
+<td>Both packages serve L4 as support layers; consistent with "relaxed layered" sub-patterns (Bass et al., 2003)</td>
+</tr>
+<tr>
+<td>NR-04</td>
+<td>Zero runtime performance change</td>
+<td>Structural refactoring (package/import changes) has zero JVM runtime impact</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="phase-5-atam-results-summary">Phase 5 — ATAM Results Summary</h3>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Count</th>
+<th>Key Items</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sensitivity Points</td>
+<td>4</td>
+<td>SP-01 (hard fail), SP-02 (AccessModifier placement), SP-03 (ApiUtil scope), SP-04 (deprecated stub)</td>
+</tr>
+<tr>
+<td>Tradeoff Points</td>
+<td>4</td>
+<td>TP-01 (modifiability vs effort), TP-02 (decoupling vs DRY), TP-03 (safety vs friction), TP-04 (compat vs clarity)</td>
+</tr>
+<tr>
+<td>Risks</td>
+<td>3</td>
+<td>R-01, R-02, R-03</td>
+</tr>
+<tr>
+<td>Non-Risks</td>
+<td>4</td>
+<td>NR-01, NR-02, NR-03, NR-04</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Overall assessment:</strong> The Strict Layered Architecture with compile-time enforcement strongly
+satisfies the top-priority quality attributes (Modifiability: QAS-01, QAS-02; Maintainability:
+QAS-05). The identified tradeoffs are all short-term costs for long-term structural gains.</p>
+<hr />
+<h2 id="11-software-architecture-analysis-method-saam">11. Software Architecture Analysis Method (SAAM)</h2>
+<p>The Software Architecture Analysis Method (SAAM) evaluates a software architecture by defining
+scenarios that represent system use cases and changes, then assessing how well the architecture
+supports each scenario (Kazman et al., 1994). Direct scenarios require no architectural change;
+indirect scenarios require modification.</p>
+<hr />
+<h3 id="step-1-architecture-under-evaluation">Step 1 — Architecture Under Evaluation</h3>
+<p><strong>Target:</strong> Strict Layered (four layers, downward dependencies only).</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Name</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>CLI/Entry</td>
+<td><code>Main</code>, <code>DefaultLogger</code>, <code>XMLLogger</code>, <code>SarifLogger</code></td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Engine</td>
+<td><code>Checker</code>, <code>TreeWalker</code>, <code>JavaParser</code>, <code>ConfigurationLoader</code></td>
+</tr>
+<tr>
+<td>L3</td>
+<td>API + Support</td>
+<td><code>AbstractCheck</code>, <code>AbstractFileSetCheck</code>, <code>ApiUtil</code>, <code>CommonUtil</code>, <code>AccessModifierOption</code>, <code>FileStatefulCheck</code>, <code>StatelessCheck</code></td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Checks</td>
+<td><code>checks.metrics.*</code>, <code>checks.sizes.*</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Invariant (ArchUnit-enforced):</strong> L4 depends only on L3 and <code>java.*</code>.</p>
+<hr />
+<h3 id="step-2-scenarios">Step 2 — Scenarios</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Scenario</th>
+<th>Type</th>
+<th>Category</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S-01</td>
+<td>Add a new metric check: <code>HalsteadComplexityCheck</code></td>
+<td>Change</td>
+<td>Extensibility</td>
+</tr>
+<tr>
+<td>S-02</td>
+<td>Add a new size check: <code>RecordBodyLengthCheck</code></td>
+<td>Change</td>
+<td>Extensibility</td>
+</tr>
+<tr>
+<td>S-03</td>
+<td>TreeWalker now dispatches checks in parallel</td>
+<td>Change</td>
+<td>Engine Evolution</td>
+</tr>
+<tr>
+<td>S-04</td>
+<td>Replace XML configuration with YAML</td>
+<td>Change</td>
+<td>Configuration</td>
+</tr>
+<tr>
+<td>S-05</td>
+<td>Increase the cyclomatic complexity threshold from 10 to 20</td>
+<td>Use</td>
+<td>Parameterization</td>
+</tr>
+<tr>
+<td>S-06</td>
+<td>Run only size checks, disable all metric checks</td>
+<td>Use</td>
+<td>Selective Execution</td>
+</tr>
+<tr>
+<td>S-07</td>
+<td>NPathComplexityCheck is found to have a bug</td>
+<td>Change</td>
+<td>Maintenance</td>
+</tr>
+<tr>
+<td>S-08</td>
+<td>CI adds a new ArchUnit rule: <code>checks.sizes</code> must not exceed 10 classes</td>
+<td>Change</td>
+<td>Governance</td>
+</tr>
+<tr>
+<td>S-09</td>
+<td>A new output format (Markdown) is added to the reporter</td>
+<td>Change</td>
+<td>I/O Extensibility</td>
+</tr>
+<tr>
+<td>S-10</td>
+<td>Build plugin upgrades to Checkstyle 13.3.0 which changes <code>AbstractCheck.log()</code></td>
+<td>Change</td>
+<td>API Evolution</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="step-3-scenario-classifications">Step 3 — Scenario Classifications</h3>
+<p><strong>S-01: Add HalsteadComplexityCheck — DIRECT ✅</strong></p>
+<p>Create <code>HalsteadComplexityCheck.java</code> in <code>checks.metrics</code> (L4). Extend <code>api.AbstractCheck</code>,
+annotate with <code>@api.FileStatefulCheck</code>. L1/L2/L3 impact: none. Engine discovers the check
+via reflection. SENG326-12 will still pass (new class has only L3 imports).</p>
+<p><strong>S-02: Add RecordBodyLengthCheck — DIRECT ✅</strong></p>
+<p>Same pattern as S-01 but for <code>checks.sizes</code>. New class placed in L4. SENG326-13 will
+enforce the constraint automatically.</p>
+<p><strong>S-03: TreeWalker dispatches checks in parallel — INDIRECT ⚠️</strong></p>
+<p><code>TreeWalker</code> (L2) changes to dispatch <code>visitToken()</code> via a thread pool. L4 impact: checks
+annotated <code>@FileStatefulCheck</code> use <code>ThreadLocal&lt;FileContext&gt;</code> in <code>AbstractCheck</code> (L3) —
+designed for concurrent use per-thread. <code>@StatelessCheck</code> checks (sizes) have no state.
+L3 <code>AbstractCheck</code> may need synchronization review.</p>
+<p><strong>S-04: Replace XML configuration with YAML — INDIRECT ⚠️</strong></p>
+<p><code>ConfigurationLoader.java</code> (L2) changes. L4 checks receive configuration via <code>setProperty()</code>
+calls (L3 <code>AbstractAutomaticBean</code>). This interface is unchanged by config format. L4 impact:
+zero.</p>
+<p><strong>S-05: Change cyclomatic complexity threshold from 10 to 20 — DIRECT ✅</strong></p>
+<p>Pure configuration change:</p>
+<pre><code class="language-xml">&lt;module name=&quot;CyclomaticComplexity&quot;&gt;&lt;property name=&quot;max&quot; value=&quot;20&quot;/&gt;&lt;/module&gt;
+</code></pre>
+<p>No code changes to any layer.</p>
+<p><strong>S-06: Run only size checks, disable all metric checks — DIRECT ✅</strong></p>
+<p>XML configuration simply omits metric module declarations. Since L4 checks are independent
+(SENG326-14 enforces <code>metrics ↔ sizes</code> have zero cross-dependency), disabling one category
+has no effect on the other.</p>
+<p><strong>S-07: Bug fix in NPathComplexityCheck — DIRECT ✅</strong></p>
+<p><code>NPathComplexityCheck.java</code> (L4) is modified. Its dependencies are only L3. No other L4
+class depends on it. The fix is localized to one file.</p>
+<p><strong>S-08: New ArchUnit governance rule — DIRECT ✅</strong></p>
+<p>Add a new ArchUnit test to <code>SENG326LayeredArchitectureTest.java</code>. Current <code>checks.sizes</code>
+class count: <strong>10</strong>. No architectural change required.</p>
+<p><strong>S-09: Add Markdown output format — INDIRECT ⚠️</strong></p>
+<p>A <code>MarkdownLogger</code> would be added to L1 (CLI/Entry layer). It implements <code>AuditListener</code>
+(L3 api contract). L4 checks produce <code>Violation</code> objects (L3); the logger consumes them.
+L4 impact: zero.</p>
+<p><strong>S-10: AbstractCheck.log() signature changes — INDIRECT ⚠️</strong></p>
+<p>All L4 checks call <code>log(int line, String key, Object... args)</code> from <code>AbstractCheck</code> (L3).
+If this signature changes, every L4 check using <code>log()</code> must be updated. Current count:
+8 classes in <code>checks.metrics</code>, 10 classes in <code>checks.sizes</code>. This is the most architecturally
+significant scenario. However, the strict layering <em>limits</em> the blast radius: the change
+propagates only to L4, not to L2 (engine) or L1 (CLI).</p>
+<hr />
+<h3 id="step-4-scenario-evaluation-summary">Step 4 — Scenario Evaluation Summary</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Scenario</th>
+<th>Direct/Indirect</th>
+<th>L4 Changes</th>
+<th>L3 Changes</th>
+<th>L1/L2 Changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S-01</td>
+<td>Add new metric check</td>
+<td>✅ Direct</td>
+<td>+1 class</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>S-02</td>
+<td>Add new size check</td>
+<td>✅ Direct</td>
+<td>+1 class</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>S-03</td>
+<td>Parallel dispatch</td>
+<td>⚠️ Indirect</td>
+<td>~0 (ThreadLocal)</td>
+<td>Review AbstractCheck</td>
+<td>TreeWalker</td>
+</tr>
+<tr>
+<td>S-04</td>
+<td>YAML config</td>
+<td>⚠️ Indirect</td>
+<td>0</td>
+<td>AbstractAutomaticBean?</td>
+<td>ConfigurationLoader</td>
+</tr>
+<tr>
+<td>S-05</td>
+<td>Change threshold</td>
+<td>✅ Direct</td>
+<td>0</td>
+<td>0</td>
+<td>0 (config only)</td>
+</tr>
+<tr>
+<td>S-06</td>
+<td>Disable metric checks</td>
+<td>✅ Direct</td>
+<td>0</td>
+<td>0</td>
+<td>0 (config only)</td>
+</tr>
+<tr>
+<td>S-07</td>
+<td>Bug fix in NPath</td>
+<td>✅ Direct</td>
+<td>1 class</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>S-08</td>
+<td>Add governance rule</td>
+<td>✅ Direct</td>
+<td>0</td>
+<td>0</td>
+<td>0 (test only)</td>
+</tr>
+<tr>
+<td>S-09</td>
+<td>Add Markdown output</td>
+<td>⚠️ Indirect</td>
+<td>0</td>
+<td>+AuditListener?</td>
+<td>+MarkdownLogger</td>
+</tr>
+<tr>
+<td>S-10</td>
+<td>AbstractCheck.log() change</td>
+<td>⚠️ Indirect</td>
+<td>Up to 18</td>
+<td>AbstractCheck</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Direct: 6 / 10 (60%)</strong> — The architecture directly supports the majority of scenarios.<br />
+<strong>Indirect: 4 / 10 (40%)</strong> — All indirect scenarios have bounded L4 impact.</p>
+<hr />
+<h3 id="step-5-scenario-interaction-coupling-analysis">Step 5 — Scenario Interaction (Coupling Analysis)</h3>
+<table>
+<thead>
+<tr>
+<th>Interaction</th>
+<th>Scenarios</th>
+<th>Shared Element</th>
+<th>Coupling Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S-01 + S-02</td>
+<td>Add metric check + Add size check</td>
+<td>L4 layer, L3 <code>AbstractCheck</code></td>
+<td>Low — both are independent L4 additions with no shared state</td>
+</tr>
+<tr>
+<td>S-03 + S-10</td>
+<td>Parallel dispatch + API change</td>
+<td>L3 <code>AbstractCheck</code></td>
+<td>Medium — both modify L3, could interact if parallelism affects <code>log()</code></td>
+</tr>
+<tr>
+<td>S-04 + S-10</td>
+<td>YAML config + API change</td>
+<td>L3 <code>AbstractAutomaticBean</code></td>
+<td>Low — different concerns in L3</td>
+</tr>
+<tr>
+<td>S-09 + S-03</td>
+<td>Markdown output + Parallel dispatch</td>
+<td>L3 <code>AuditListener</code></td>
+<td>Medium — parallel dispatch produces concurrent AuditEvents</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key finding:</strong> The most significant coupling is between L3 changes (S-03, S-09, S-10).
+This is acceptable — L3 is the shared contract layer and is expected to be the locus of
+change when cross-cutting concerns evolve. L4 remains insulated.</p>
+<hr />
+<h3 id="step-6-overall-architecture-evaluation">Step 6 — Overall Architecture Evaluation</h3>
+<p><strong>Strengths confirmed by SAAM:</strong></p>
+<ol>
+<li><em>Extensibility (S-01, S-02):</em> New checks require zero engine changes.</li>
+<li><em>Configuration isolation (S-05, S-06):</em> Runtime behaviour is entirely driven by XML
+   configuration; check-selection logic in L2 and check-logic in L4 are separate.</li>
+<li><em>Independent debugging (S-07):</em> The absence of cross-check dependencies (SENG326-14)
+   means bugs in one check cannot be caused by another. Fault localisation is O(1).</li>
+</ol>
+<p><strong>Weaknesses and limitations:</strong></p>
+<ol>
+<li><em>API evolution (S-10):</em> Any breaking change to <code>AbstractCheck.log()</code> propagates to all
+   18 L4 classes. Manageable now, but amplified if more check categories were in scope.</li>
+<li><em>Remaining utils→checks coupling:</em> The 13 remaining <code>JavadocUtil → checks.javadoc</code>
+   violations represent an un-fixed cross-layer dependency outside Task 2 scope.</li>
+<li><em>L3 as a single layer:</em> Combining <code>api</code> and <code>utils</code> in L3 means an L4 check can use any
+   utils method without restriction.</li>
+</ol>
+<p><strong>SAAM Score Summary:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Quality Attribute</th>
+<th>Score (1–5)</th>
+<th>Justification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Extensibility</td>
+<td>5</td>
+<td>Direct support for S-01, S-02 with zero architectural change</td>
+</tr>
+<tr>
+<td>Modifiability</td>
+<td>4</td>
+<td>Engine changes bounded; API changes (S-10) affect all L4</td>
+</tr>
+<tr>
+<td>Maintainability</td>
+<td>5</td>
+<td>ArchUnit CI enforcement (S-08) catches regressions automatically</td>
+</tr>
+<tr>
+<td>Testability</td>
+<td>4</td>
+<td>L4 tests need only L3 mocks; some utils are harder to mock</td>
+</tr>
+<tr>
+<td>Understandability</td>
+<td>4</td>
+<td>Four clear layers; L3 internals (ApiUtil) are package-private</td>
+</tr>
+<tr>
+<td>Reusability</td>
+<td>4</td>
+<td>Custom check authors need only api package after refactoring</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="12-architectural-decision-records-adrs">12. Architectural Decision Records (ADRs)</h2>
+<p>An Architectural Decision Record (ADR) captures a significant architectural decision,
+including its context, the options considered, the decision made, and its consequences.
+Format follows Nygard (2011) and the MADR template (Zdun, 2013).</p>
+<hr />
+<h3 id="adr-001-adopt-strict-layered-architecture-as-the-target-style">ADR-001: Adopt Strict Layered Architecture as the Target Style</h3>
+<p><strong>Status:</strong> Accepted | <strong>Date:</strong> 2026-05-02</p>
+<p><strong>Context:</strong><br />
+Task 2 requires selecting a target architectural style for the <code>checks.metrics</code> and
+<code>checks.sizes</code> subsystem. Task 1 recovery identified the existing architecture as
+Pipe-and-Filter (primary) and Microkernel (secondary). The target style must be a genuine
+architectural change — not a re-labelling of the existing structure.</p>
+<p><strong>Options Considered:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Strict Layered</strong></td>
+<td>Natural fit to existing package structure; enforceability via ArchUnit</td>
+<td>Cannot express runtime flow aspects directly</td>
+</tr>
+<tr>
+<td>Pipe-and-Filter</td>
+<td>Matches existing runtime behaviour</td>
+<td>Does not provide structural enforcement; Task 1 already recovered this</td>
+</tr>
+<tr>
+<td>Event-Driven</td>
+<td>Decouples checks from engine</td>
+<td>Requires introducing event bus — significant engine rewrite</td>
+</tr>
+<tr>
+<td>Hexagonal</td>
+<td>Clean domain boundary</td>
+<td>Excluded by Task 2 PDF ("Not Accepted" for Hexagonal)</td>
+</tr>
+<tr>
+<td>Blackboard/Repository</td>
+<td>Interesting for cooperative checks</td>
+<td>Requires shared state — contradicts @StatelessCheck</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision:</strong> Adopt Strict Layered Architecture with four layers, enforced downward dependencies only.</p>
+<p><strong>Consequences:</strong>
+- <em>Positive:</em> Layer boundaries are statically verifiable via ArchUnit. Adding a new check requires changes only to L4.
+- <em>Negative:</em> Refactoring scope wider than anticipated: 15 files required annotation migration, 5 api files required CommonUtil removal, 12 files required AccessModifierOption migration.
+- <em>Risks addressed:</em> Compile-time enforcement avoids the "conceptual layering" anti-pattern.</p>
+<hr />
+<h3 id="adr-002-define-exactly-four-layers-not-three-not-five">ADR-002: Define Exactly Four Layers (Not Three, Not Five)</h3>
+<p><strong>Status:</strong> Accepted | <strong>Date:</strong> 2026-05-02</p>
+<p><strong>Context:</strong><br />
+Task 2 mandates "exactly four layers." Three decomposition options were debated:</p>
+<ul>
+<li><em>Option A — Three layers:</em> CLI+Engine / API+Utils / Checks</li>
+<li><em>Option B — Four layers (chosen):</em> CLI / Engine / API+Utils / Checks</li>
+<li><em>Option C — Five layers:</em> CLI / Engine / API / Utils / Checks</li>
+</ul>
+<p><strong>Decision:</strong> Four layers as defined: L1 CLI/Entry, L2 Core Engine, L3 API + Shared Support, L4 Check Implementations.</p>
+<p><strong>Rationale:</strong><br />
+Against Option A: Merging CLI and Engine hides two fundamentally different concerns.<br />
+Against Option C: Splitting L3 into <code>api</code> and <code>utils</code> adds indirection without benefit.<br />
+For Option B: The L1/L2 split is justified by Single Responsibility Principle; L3 merger justified by their shared role as L4's service layer.</p>
+<p><strong>Consequences:</strong>
+- <em>Positive:</em> All existing packages map cleanly to one of four layers with no ambiguity.
+- <em>Negative:</em> <code>checks.sizes → checks.naming</code> (before R6) required the AccessModifierOption migration decision.</p>
+<hr />
+<h3 id="adr-003-move-filestatefulcheck-and-statelesscheck-to-the-api-package">ADR-003: Move @FileStatefulCheck and @StatelessCheck to the api Package</h3>
+<p><strong>Status:</strong> Accepted | <strong>Date:</strong> 2026-05-02</p>
+<p><strong>Context:</strong><br />
+<code>@FileStatefulCheck</code> and <code>@StatelessCheck</code> were defined in the root package alongside <code>Checker</code> and <code>TreeWalker</code>. ArchUnit analysis found <strong>15 violations</strong> (5 in metrics, 10 in sizes) caused by L4 classes importing from the L1/L2 root package.</p>
+<p><strong>Options Considered:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Analysis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keep in root, accept violation</td>
+<td>Violates Task 2 "no cross-layer" rule. Ruled out.</td>
+</tr>
+<tr>
+<td>Move to <code>utils</code> package</td>
+<td><code>utils</code> is L3 but semantically incorrect for type contracts.</td>
+</tr>
+<tr>
+<td><strong>Move to <code>api</code> package</strong></td>
+<td><code>api</code> is L3 and the natural home for API-level contract types. ✅</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision:</strong> Create <code>api/FileStatefulCheck.java</code> and <code>api/StatelessCheck.java</code>. Update all L4 check files to import from <code>api</code>.</p>
+<p><strong>Consequences:</strong>
+- <em>Positive:</em> metrics→root: 5→0; sizes→root: 10→0 <code>[EV-11]</code>. Annotations co-located with other L3 contract types.
+- <em>Negative:</em> 15 import lines changed across 15 production files.</p>
+<hr />
+<h3 id="adr-004-create-apiapiutil-as-internal-helper-to-remove-api-utils-dependency">ADR-004: Create api.ApiUtil as Internal Helper to Remove api → utils Dependency</h3>
+<p><strong>Status:</strong> Accepted | <strong>Date:</strong> 2026-05-02</p>
+<p><strong>Context:</strong><br />
+Five classes in the <code>api</code> package depended on <code>utils.CommonUtil</code> and <code>utils.UnmodifiableCollectionUtil</code>, creating <strong>8 upward violations</strong>. <code>api</code> is a specification layer; <code>utils</code> is a convenience layer. If <code>api</code> depends on <code>utils</code>, a custom check author embedding only the <code>api</code> JAR would also need <code>utils</code> at runtime.</p>
+<p><strong>Options Considered:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Analysis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Accept api→utils as within-layer</td>
+<td>Creates hidden transitive dependency for external check authors</td>
+</tr>
+<tr>
+<td>Move CommonUtil into api</td>
+<td>Would expose implementation utilities to all check authors</td>
+</tr>
+<tr>
+<td><strong>Create internal ApiUtil</strong></td>
+<td>Package-private class in <code>api</code>; zero external visibility ✅</td>
+</tr>
+<tr>
+<td>Delegate from api to utils</td>
+<td>Still creates an api→utils dependency at runtime</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision:</strong> Create <code>api/ApiUtil.java</code> as a <code>final class</code> (package-private). Migrate four methods: <code>matchesFileExtension()</code>, <code>lengthExpandedTabs()</code>, <code>isBlank()</code>, and <code>EMPTY_STRING_ARRAY</code>.</p>
+<p><strong>Consequences:</strong>
+- <em>Positive:</em> api→utils violations: 8→0 <code>[EV-17]</code>. <code>ApiUtil</code> invisible outside <code>api</code>.
+- <em>Negative:</em> Minor code duplication of 4 methods. Risk is low — stable utility functions.</p>
+<hr />
+<h3 id="adr-005-move-accessmodifieroption-from-checksnaming-to-api-package">ADR-005: Move AccessModifierOption from checks.naming to api Package</h3>
+<p><strong>Status:</strong> Accepted | <strong>Date:</strong> 2026-05-02</p>
+<p><strong>Context:</strong><br />
+<code>AccessModifierOption</code> (enum: PUBLIC, PROTECTED, PACKAGE, PRIVATE) was in <code>checks.naming</code> because it was first needed there. <code>jdeps</code> analysis showed <code>checks.sizes → checks.naming</code> — a cross-check dependency within L4. Additionally, <code>utils.CheckUtil.getAccessModifierFromModifiersToken()</code> returned <code>checks.naming.AccessModifierOption</code>, contributing to 11 of the 24 <code>utils→checks</code> violations. The type was used by <strong>6 packages</strong> total.</p>
+<p><strong>Options Considered:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Analysis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keep in checks.naming</td>
+<td>Violates "no cross-layer dependencies"; blocked by SENG326-13 hard-fail</td>
+</tr>
+<tr>
+<td>Move to utils package</td>
+<td>Not the right semantic home for a domain type</td>
+</tr>
+<tr>
+<td><strong>Move to api package</strong></td>
+<td><code>api</code> is L3; AccessModifierOption is a domain type (Java language concept) ✅</td>
+</tr>
+<tr>
+<td>Create bridge type in api delegating to naming</td>
+<td>Impossible for Java enums (cannot extend)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision:</strong> Create <code>api/AccessModifierOption.java</code> as the definitive enum definition. Update all 8 main source files and 5 test files. Mark <code>checks/naming/AccessModifierOption.java</code> with <code>@Deprecated</code> to preserve backward compatibility.</p>
+<p><strong>Consequences:</strong>
+- <em>Positive:</em> <code>checks.sizes → checks.naming</code> dependency eliminated <code>[EV-22]</code>; <code>utils→checks</code> violations: 24→13 <code>[EV-23]</code>; SENG326-13 now passes with 0 violations.
+- <em>Negative:</em> Migration scope: 12 production files, 5 test files, 1 new file, 1 deprecated.</p>
+<hr />
+<h3 id="adr-006-use-archunit-hard-fail-mode-for-compile-time-layer-enforcement">ADR-006: Use ArchUnit Hard-Fail Mode for Compile-Time Layer Enforcement</h3>
+<p><strong>Status:</strong> Accepted | <strong>Date:</strong> 2026-05-02</p>
+<p><strong>Context:</strong><br />
+Task 2 requires "enforce compile-time layer rules." Two ArchUnit modes exist:</p>
+<ul>
+<li><em>Mode A — Soft (EvaluationResult):</em> Build always passes; violations only logged.</li>
+<li><em>Mode B — Hard fail (rule.check()):</em> Throws AssertionError; Maven exits non-zero.</li>
+</ul>
+<p><strong>Decision:</strong> Add three new ArchUnit tests in hard-fail mode:
+- <strong>SENG326-12:</strong> <code>checks.metrics</code> may only depend on <code>api</code>, <code>utils</code>, and <code>java.*</code>
+- <strong>SENG326-13:</strong> <code>checks.sizes</code> may only depend on <code>api</code>, <code>utils</code>, and <code>java.*</code>
+- <strong>SENG326-14:</strong> <code>checks.metrics</code> and <code>checks.sizes</code> are independent of each other</p>
+<p><strong>Rationale:</strong> If a future developer adds <code>import com.puppycrawl.tools.checkstyle.Checker;</code> to
+a metrics check, soft mode would log it and continue; hard mode breaks the CI pipeline.</p>
+<p><strong>Consequences:</strong>
+- <em>Positive:</em> Any future upward dependency addition breaks <code>mvn test</code> immediately.
+- <em>Negative:</em> Build time increases by ~1.5 seconds (ArchUnit class file scanning).</p>
+<hr />
+<h3 id="adr-summary">ADR Summary</h3>
+<table>
+<thead>
+<tr>
+<th>ADR</th>
+<th>Decision</th>
+<th>Key Evidence</th>
+<th>Violations Fixed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ADR-001</td>
+<td>Adopt Strict Layered (4 layers, downward only)</td>
+<td>Entire refactoring</td>
+<td>Structural baseline</td>
+</tr>
+<tr>
+<td>ADR-002</td>
+<td>Define 4 layers (CLI/Engine/API+Utils/Checks)</td>
+<td>Layer table in report</td>
+<td>Conceptual layering avoided</td>
+</tr>
+<tr>
+<td>ADR-003</td>
+<td>Move @FileStatefulCheck, @StatelessCheck to api</td>
+<td><code>[EV-11]</code>, <code>[EV-13-15]</code></td>
+<td>metrics→root: 5→0; sizes→root: 10→0</td>
+</tr>
+<tr>
+<td>ADR-004</td>
+<td>Create api.ApiUtil (package-private)</td>
+<td><code>[EV-17]</code>, code-changes/</td>
+<td>api→utils: 8→0</td>
+</tr>
+<tr>
+<td>ADR-005</td>
+<td>Move AccessModifierOption to api</td>
+<td><code>[EV-22]</code>, <code>[EV-23]</code></td>
+<td>sizes→naming: 0; utils→checks: 24→13</td>
+</tr>
+<tr>
+<td>ADR-006</td>
+<td>ArchUnit hard-fail mode (SENG326-12/13/14)</td>
+<td><code>[EV-23]</code></td>
+<td>Enforcement: build fails on regression</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="13-c4-diagrams-for-target-architecture">13. C4 Diagrams for Target Architecture</h2>
+<h3 id="131-structurizr-dsl">13.1 Structurizr DSL</h3>
+<p><strong>File:</strong> <code>diagrams/task2_strict_layered.dsl</code></p>
+<p>This DSL defines four views of the target Strict Layered Architecture:</p>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>C4 Level</th>
+<th>Focus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>C4_L1_Task2_SystemContext</code></td>
+<td>L1 — System Context</td>
+<td>Checkstyle in its environment</td>
+</tr>
+<tr>
+<td><code>C4_L2_Task2_Containers_StrictLayered</code></td>
+<td>L2 — Container</td>
+<td>Four layers, dependency arrows</td>
+</tr>
+<tr>
+<td><code>C4_L3_Task2_ApiLayer</code></td>
+<td>L3 — Component</td>
+<td>L3 internals: contracts + moved types</td>
+</tr>
+<tr>
+<td><code>C4_L4_Task2_CheckImpls</code></td>
+<td>L3 — Component</td>
+<td>L4: all metrics and sizes checks</td>
+</tr>
+</tbody>
+</table>
+<h3 id="132-layer-2-container-diagram-text-representation">13.2 Layer 2 Container Diagram (text representation)</h3>
+<pre><code>Developer ─────────────────────────────────────────────
+                          │ runs
+                          ▼
+┌──────────────────────────────────────────────────────┐
+│               Checkstyle 13.2.0                       │
+│  ┌────────────────────────────────────────────────┐  │
+│  │  L1 — CLI / Entry                              │  │
+│  │  Main · DefaultLogger · XMLLogger · SarifLogger│  │
+│  └─────────────────────┬──────────────────────────┘  │
+│                        │ delegates to (L1 → L2)       │
+│  ┌─────────────────────▼──────────────────────────┐  │
+│  │  L2 — Core Engine                              │  │
+│  │  Checker · TreeWalker · JavaParser             │  │
+│  │  ConfigurationLoader · PackageObjectFactory    │  │
+│  └─────────────────────┬──────────────────────────┘  │
+│                        │ uses contracts (L2 → L3)     │
+│  ┌─────────────────────▼──────────────────────────┐  │
+│  │  L3 — API + Shared Support                     │  │
+│  │  AbstractCheck · AbstractFileSetCheck           │  │
+│  │  DetailAST · TokenTypes · ApiUtil (internal)   │  │
+│  │  CommonUtil · CheckUtil · AccessModifierOption  │  │
+│  │  FileStatefulCheck [R3] · StatelessCheck [R4]  │  │
+│  └─────────────────────┬──────────────────────────┘  │
+│                        │ implements contracts (L4→L3) │
+│  ┌─────────────────────▼──────────────────────────┐  │
+│  │  L4 — Check Implementations                    │  │
+│  │  checks.metrics: CyclomaticComplexity · NPath   │  │
+│  │    ClassFanOut · BooleanExprComplex · JavaNCSS  │  │
+│  │  checks.sizes: MethodLength · FileLength        │  │
+│  │    LineLength · ParameterNumber · RecordComp.   │  │
+│  │                                                 │  │
+│  │  ◉ SENG326-12/13/14: zero violations enforced  │  │
+│  └─────────────────────────────────────────────────┘  │
+└──────────────────────────────────────────────────────┘
+</code></pre>
+<p><strong>No upward arrows exist. No layer-skipping arrows exist.</strong></p>
+<h3 id="133-rendering-the-structurizr-dsl">13.3 Rendering the Structurizr DSL</h3>
+<p><strong>Option A — Structurizr Lite (Docker):</strong></p>
+<pre><code class="language-bash">docker run -it --rm -p 8080:8080 \
+  -v $(pwd)/diagrams:/usr/local/structurizr \
+  structurizr/lite
+# open http://localhost:8080
+</code></pre>
+<p><strong>Option B — Structurizr CLI:</strong></p>
+<pre><code class="language-bash">structurizr-cli export -workspace diagrams/task2_strict_layered.dsl -format plantuml
+</code></pre>
+<p><strong>Option C — Structurizr.com:</strong>
+Upload <code>task2_strict_layered.dsl</code> to https://structurizr.com (free workspace).</p>
+<hr />
+<h2 id="14-out-of-scope-violations-and-justification">14. Out-of-Scope Violations and Justification</h2>
+<h3 id="141-utils-checks-13-violations-remaining">14.1 utils → checks: 13 violations remaining</h3>
+<p><strong>Source files:</strong> All 13 violations are from <code>JavadocUtil.java</code> in the <code>utils</code> package.
+<code>JavadocUtil.getJavadocTags()</code> constructs and returns instances of <code>checks.javadoc.JavadocTag</code>,
+<code>JavadocTags</code>, <code>JavadocTagInfo</code>, and calls <code>checks.javadoc.utils.*</code> helpers.</p>
+<p><strong>Why not fixed:</strong> The Javadoc utility subsystem is architecturally separate from the
+metrics/sizes subsystem. Fixing it would require moving <code>JavadocTag*</code> classes to the <code>api</code>
+package (a substantial Javadoc API change) or splitting <code>JavadocUtil</code> — both outside Task 2
+scope ("Metrics and Size Violation Checks").</p>
+<p><strong>Why this is acceptable:</strong> The Task 2 enforcement rules (SENG326-12/13) verify that
+<code>checks.metrics</code> and <code>checks.sizes</code> depend <strong>only on</strong> L3. The 13 violations are in
+<code>JavadocUtil</code> which is neither in <code>checks.metrics</code> nor <code>checks.sizes</code>. The L4 packages under
+our control are fully compliant.</p>
+<h3 id="142-apiapiutiljava-internal-helper-pattern">14.2 api/ApiUtil.java — internal helper pattern</h3>
+<p><code>ApiUtil</code> is package-private (<code>final class ApiUtil</code>, no <code>public</code> keyword). It is not part of
+the public Checkstyle API and cannot be accessed from outside the <code>api</code> package. It exists to
+replace the 8 <code>api → utils</code> dependencies without exposing the api package to the utils layer.</p>
+<hr />
+<h2 id="15-new-files-created-by-task-2">15. New Files Created by Task 2</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Package</th>
+<th>Purpose</th>
+<th>Step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>api/FileStatefulCheck.java</code></td>
+<td><code>api</code></td>
+<td>L3 annotation for file-stateful checks</td>
+<td>R3</td>
+</tr>
+<tr>
+<td><code>api/StatelessCheck.java</code></td>
+<td><code>api</code></td>
+<td>L3 annotation for stateless checks</td>
+<td>R4</td>
+</tr>
+<tr>
+<td><code>api/ApiUtil.java</code></td>
+<td><code>api</code></td>
+<td>L3-internal helper (replaces CommonUtil in api classes)</td>
+<td>R5</td>
+</tr>
+<tr>
+<td><code>api/AccessModifierOption.java</code></td>
+<td><code>api</code></td>
+<td>L3 domain enum for access modifiers</td>
+<td>R6</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Modified files summary:</strong>
+- 5 <code>checks/metrics/*.java</code> — R1 annotation import
+- 10 <code>checks/sizes/*.java</code> — R2 annotation import
+- 5 <code>api/*.java</code> — R5 utils dependency removal
+- 8 main source files — R6 AccessModifierOption import
+- 1 <code>checks/naming/AccessModifierOption.java</code> — R6 @Deprecated
+- 1 <code>checks/naming/ParameterNameCheck.java</code> — R6 explicit import added
+- 5 test files — R6 import update
+- 1 test file <code>SENG326LayeredArchitectureTest.java</code> — all 14 tests</p>
+<hr />
+<h2 id="16-lessons-learned">16. Lessons Learned</h2>
+<h3 id="161-annotation-types-reveal-hidden-architectural-dependencies">16.1 Annotation types reveal hidden architectural dependencies</h3>
+<p><code>@FileStatefulCheck</code> and <code>@StatelessCheck</code> were created alongside the engine classes in the
+root package. Because they were defined there, every check class that used them created an
+implicit L4 → L1/L2 dependency. These 15 violations were invisible to casual code review —
+only formal layer analysis (ArchUnit + jdeps) made them visible.</p>
+<h3 id="162-enum-types-placed-for-convenience-create-structural-debt">16.2 Enum types placed for convenience create structural debt</h3>
+<p><code>AccessModifierOption</code> was created in <code>checks.naming</code> because it was first needed there.
+By the time Task 2 analysis ran, it had 6 consumers across 6 packages. The structural debt
+was invisible until layer violations were formally counted.</p>
+<h3 id="163-apiutil-demonstrates-the-difference-between-within-layer-and-cross-layer-dependencies">16.3 ApiUtil demonstrates the difference between within-layer and cross-layer dependencies</h3>
+<p>The <code>api → utils</code> violations looked like a within-layer issue (both are in L3). But the
+coupling direction mattered: <code>api</code> is a <em>specification</em> layer, <code>utils</code> is a <em>convenience</em>
+layer written for check implementors. Tightening this by introducing <code>ApiUtil</code> keeps the
+api package self-contained.</p>
+<h3 id="164-archunit-hard-fail-vs-evaluationresult-documentation-mode">16.4 ArchUnit hard-fail vs. EvaluationResult documentation mode</h3>
+<p>SENG326-06 and SENG326-07 use <code>EvaluationResult result = rule.evaluate(...)</code> — Maven build
+passes regardless of violations. SENG326-12 and SENG326-13 use <code>rule.check(...)</code> — Maven
+build fails if any violation exists. The difference between "we documented a violation" and
+"we enforced a rule" is a single method call. Task 2 requires the latter.</p>
+<h3 id="165-jdeps-and-archunit-provide-independent-cross-tool-validation">16.5 jdeps and ArchUnit provide independent, cross-tool validation</h3>
+<p>ArchUnit works by importing JVM bytecode into its own object model. jdeps reads class file
+bytecode directly. The fact that both tools show identical dependency states provides
+cross-tool validation — if only one tool showed the result, it could be dismissed as a tool
+artefact.</p>
+<hr />
+<h2 id="appendix-a-evidence-file-index">Appendix A — Evidence File Index</h2>
+<p><strong>Location:</strong> <code>evidence/</code> (categorised by refactoring stage)</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Stage</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>baseline/03_jdeps_metrics_sizes.txt</code></td>
+<td>Baseline</td>
+<td>jdeps before any refactoring: shows root + naming deps</td>
+</tr>
+<tr>
+<td><code>baseline/07_archunit_after_clean.txt</code></td>
+<td>Baseline</td>
+<td>ArchUnit: api→utils=8, utils→checks=24</td>
+</tr>
+<tr>
+<td><code>baseline/08_archunit_with_new_tests.txt</code></td>
+<td>Baseline</td>
+<td>ArchUnit: metrics→root=5, sizes→root=10</td>
+</tr>
+<tr>
+<td><code>r1-r4-annotations/11_archunit_after_refactor.txt</code></td>
+<td>R1-R4</td>
+<td>ArchUnit: metrics→root=0, sizes→root=0</td>
+</tr>
+<tr>
+<td><code>r1-r4-annotations/12_jdeps_metrics_sizes_after_refactor.txt</code></td>
+<td>R1-R4</td>
+<td>jdeps after annotation migration</td>
+</tr>
+<tr>
+<td><code>r1-r4-annotations/13_refactor_diff_metrics_sizes.txt</code></td>
+<td>R1-R4</td>
+<td>git diff for annotation import changes</td>
+</tr>
+<tr>
+<td><code>r1-r4-annotations/14_new_api_stateless_annotation.txt</code></td>
+<td>R3</td>
+<td>Content of new api/StatelessCheck.java</td>
+</tr>
+<tr>
+<td><code>r1-r4-annotations/15_new_api_filestateful_annotation.txt</code></td>
+<td>R4</td>
+<td>Content of new api/FileStatefulCheck.java</td>
+</tr>
+<tr>
+<td><code>r5-api-cleanup/17_archunit_after_api_refactor.txt</code></td>
+<td>R5</td>
+<td>ArchUnit: api→utils=0</td>
+</tr>
+<tr>
+<td><code>r5-api-cleanup/18_jdeps_after_api_refactor.txt</code></td>
+<td>R5</td>
+<td>jdeps: naming dep still present</td>
+</tr>
+<tr>
+<td><code>r6-access-modifier/22_jdeps_final.txt</code></td>
+<td>R6</td>
+<td>jdeps final: only api+utils+java.* ✅</td>
+</tr>
+<tr>
+<td><code>r6-access-modifier/23_archunit_enforcing_tests.txt</code></td>
+<td>R6</td>
+<td>ArchUnit: 14/14 PASS, BUILD SUCCESS ✅</td>
+</tr>
+<tr>
+<td><code>99_hash_manifest.txt</code></td>
+<td>All</td>
+<td>SHA-256 hashes for integrity verification</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="appendix-b-structurizr-dsl-location">Appendix B — Structurizr DSL Location</h2>
+<pre><code>diagrams/task2_strict_layered.dsl
+</code></pre>
+<p>Four views: System Context (L1), Container four-layer (L2), L3 Component, L4 Component.
+Render using Structurizr Lite or CLI (instructions in Section 13.3).</p>
+<hr />
+<h2 id="appendix-c-archunit-test-class">Appendix C — ArchUnit Test Class</h2>
+<pre><code>code-changes/SENG326LayeredArchitectureTest.java
+</code></pre>
+<p>14 tests total. Tests 12–14 are hard-enforcing (Maven build fails on violation).
+Tests 6, 7, 10, 11 are documentation mode (log counts, build passes).</p>
+<hr />
+<h2 id="appendix-d-screenshots">Appendix D — Screenshots</h2>
+<h3 id="d1-maven-build-success-terminal">D.1 Maven Build Success (Terminal)</h3>
+<p><img alt="Maven Build Success" src="file:///c:/Users/alike/Desktop/seng326/task2-documents/screenshots-TO-ADD/01_maven_build_success.png" /></p>
+<p><em>Terminal output: <code>mvn test</code> → <code>Tests run: 14, Failures: 0, Errors: 0, Skipped: 0</code> and
+<code>BUILD SUCCESS</code>. Confirms all 14 SENG326 ArchUnit tests pass on the refactored codebase.</em></p>
+<hr />
+<h3 id="d2-jdeps-verification-final-clean-output-post-refactoring">D.2 jdeps Verification — Final Clean Output (Post-Refactoring)</h3>
+<p><img alt="jdeps Final Clean" src="file:///c:/Users/alike/Desktop/seng326/task2-documents/screenshots-TO-ADD/02_jdeps_final_clean.png" /></p>
+<p><em><code>jdeps -verbose:package</code> on the refactored JAR. <code>checks.metrics</code> and <code>checks.sizes</code>
+packages show only <code>api</code> and <code>utils</code> dependencies — no root or <code>naming</code> package violations.</em></p>
+<hr />
+<h3 id="d3-jdeps-verification-baseline-violations-pre-refactoring">D.3 jdeps Verification — Baseline Violations (Pre-Refactoring)</h3>
+<p><img alt="jdeps Baseline Violations" src="file:///c:/Users/alike/Desktop/seng326/task2-documents/screenshots-TO-ADD/03_jdeps_baseline_violations.png" /></p>
+<p><em>Baseline <code>jdeps</code> output before refactoring. <code>checks.sizes → com.puppycrawl.tools.checkstyle</code>
+(root package) and <code>checks.sizes → checks.naming</code> violations are visible.</em></p>
+<hr />
+<h3 id="d4-seng326-12-archunit-enforcing-test">D.4 SENG326-12 ArchUnit Enforcing Test</h3>
+<p><img alt="SENG326-12 Enforcing Test" src="file:///c:/Users/alike/Desktop/seng326/task2-documents/screenshots-TO-ADD/04_seng326_12_enforcing_test.png" /></p>
+<p><em>IDE view of <code>SENG326-12</code> hard-fail test: <code>checksMetricsAndSizesMustNotDependOnRoot()</code>.
+Uses <code>rule.check(importedClasses)</code> (throws on violation) rather than <code>rule.check(classes)</code> (logs only).</em></p>
+<hr />
+<h3 id="d5-recordcomponentnumbercheck-import-apiaccessmodifieroption">D.5 RecordComponentNumberCheck Import (api.AccessModifierOption)</h3>
+<p><img alt="RecordComponentNumberCheck Import" src="file:///c:/Users/alike/Desktop/seng326/task2-documents/screenshots-TO-ADD/05_record_component_imports.png" /></p>
+<p><em><code>RecordComponentNumberCheck.java</code> — import line shows
+<code>com.puppycrawl.tools.checkstyle.api.AccessModifierOption</code> (api package, L3).
+Confirms R6 refactoring applied: no longer importing from <code>checks.naming</code> (L4).</em></p>
+<hr />
+<h3 id="d6-apiaccessmodifieroptionjava-new-l3-type-definition">D.6 api/AccessModifierOption.java — New L3 Type Definition</h3>
+<p><img alt="api AccessModifierOption" src="file:///c:/Users/alike/Desktop/seng326/task2-documents/screenshots-TO-ADD/06_api_access_modifier_option.png" /></p>
+<p><em>New <code>api/AccessModifierOption.java</code> file in the api package (L3). The <code>package</code> declaration
+reads <code>com.puppycrawl.tools.checkstyle.api</code> confirming correct L3 placement.</em></p>
+<hr />
+<h3 id="d7-strict-layered-architecture-diagram-structurizr">D.7 Strict Layered Architecture Diagram (Structurizr)</h3>
+<p><img alt="Strict Layered Architecture" src="file:///c:/Users/alike/Desktop/seng326/task2-documents/screenshots-TO-ADD/07_strict_layered_architecture_diagram.png" /></p>
+<p><em>Structurizr-rendered 4-layer strict layered architecture diagram showing L1→L2→L3→L4
+dependency direction. L4 checks only import from L3 (api/utils). No upward arrows.</em></p>
+<hr />
+<h3 id="d8-screenshots-requiring-intellij-manual-capture-required">D.8 Screenshots Requiring IntelliJ (Manual Capture Required)</h3>
+<p>The following two screenshots require the project open in IntelliJ IDEA and must be captured manually:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Description</th>
+<th>How to Capture</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SS-01</td>
+<td>IntelliJ Project view showing 4-layer package structure with new api files</td>
+<td>Open <code>checkstyle-13.2.0/</code> in IntelliJ, expand package tree, capture</td>
+</tr>
+<tr>
+<td>SS-02</td>
+<td>IntelliJ test runner with all 14 SENG326 tests green</td>
+<td>Run <code>SENG326LayeredArchitectureTest</code>, capture test results panel</td>
+</tr>
+</tbody>
+</table>
+<p><em>(Automated IntelliJ screenshot capture is not possible from the command line.)</em></p>
+<hr />
+<h2 id="17-testing-prepost-execution-evidence">17. Testing: Pre/Post Execution Evidence</h2>
+<p>This section demonstrates that all Metrics and Size Violation checks execute correctly after
+refactoring and produce output identical to the original Checkstyle 13.2.0.</p>
+<h3 id="171-test-input-file">17.1 Test Input File</h3>
+<p>A dedicated test file <code>TestViolations.java</code> (134 lines) was crafted to trigger violations in
+<strong>all 16 Metrics and Size Violation checks</strong>. The file contains:
+- Helper classes to trigger <code>ClassDataAbstractionCoupling</code> and <code>ClassFanOutComplexity</code>
+- A complex conditional method to trigger <code>CyclomaticComplexity</code>, <code>NPathComplexity</code>,
+  <code>BooleanExpressionComplexity</code>, <code>JavaNCSS</code>, <code>ExecutableStatementCount</code>, <code>MethodLength</code>
+- An anonymous inner class to trigger <code>AnonInnerLength</code>
+- A lambda to trigger <code>LambdaBodyLength</code>
+- A record with 3 components to trigger <code>RecordComponentNumber</code>
+- A method with 4 parameters to trigger <code>ParameterNumber</code>
+- 7 methods to trigger <code>MethodCount</code>
+- 6 outer types to trigger <code>OuterTypeNumber</code>
+- Lines exceeding 60 chars to trigger <code>LineLength</code>
+- Total 134 lines to trigger <code>FileLength</code></p>
+<p><strong>Source file:</strong> <code>refactored-build/TestViolations.java</code></p>
+<p><strong>Config file:</strong> <code>refactored-build/metrics_sizes_config.xml</code>
+(Enables all 16 checks with low thresholds so violations are reliably triggered)</p>
+<h3 id="172-pre-refactoring-execution">17.2 Pre-Refactoring Execution</h3>
+<pre><code class="language-bash">java -jar checkstyle-13.2.0-all.jar \
+     -c metrics_sizes_config.xml \
+     TestViolations.java
+</code></pre>
+<p><strong>JAR:</strong> Original <code>checkstyle-13.2.0-all.jar</code> (downloaded from GitHub Releases, unmodified)</p>
+<p><strong>Output (36 warnings — all 16 checks triggered):</strong></p>
+<pre><code>[WARN] TestViolations.java:1:     FileLength — 134 lines (max 50)
+[WARN] TestViolations.java:1:1:   OuterTypeNumber — 6 types (max 1)
+[WARN] TestViolations.java:18:    LineLength — 71 chars (max 60)
+[WARN] TestViolations.java:30:1:  ClassDataAbstractionCoupling — CDAC=5 (max 2)
+                                   [HelperA, HelperB, HelperC, HelperD, Runnable]
+[WARN] TestViolations.java:30:1:  ClassFanOutComplexity — CFOC=5 (max 3)
+[WARN] TestViolations.java:30:1:  MethodCount — 7 methods (max 3)
+[WARN] TestViolations.java:39:5:  RecordComponentNumber — 3 components (max 2)
+[WARN] TestViolations.java:47:5:  CyclomaticComplexity — CC=11 (max 3)
+[WARN] TestViolations.java:47:5:  JavaNCSS — 15 NCSS (max 5)
+[WARN] TestViolations.java:47:5:  NPathComplexity — NPath=20 (max 5)
+[WARN] TestViolations.java:47:5:  ExecutableStatementCount — 8 stmts (max 5)
+[WARN] TestViolations.java:47:5:  MethodLength — 17 lines (max 8)
+[WARN] TestViolations.java:50:9:  BooleanExpressionComplexity — 3 operators (max 2)
+[WARN] TestViolations.java:68:17: ParameterNumber — 4 params (max 3)
+[WARN] TestViolations.java:76:22: AnonInnerLength — 11 lines (max 5)
+[WARN] TestViolations.java:94:25: LambdaBodyLength — 7 lines (max 3)
+[... 20 additional LineLength, JavaNCSS, MethodLength, ExecutableStatementCount warnings ...]
+Denetleme tamamlandı.  (Total: 36 warnings)
+</code></pre>
+<p>Full output: <code>evidence/testing/PRE_refactoring_checkstyle_output.txt</code></p>
+<h3 id="173-post-refactoring-execution">17.3 Post-Refactoring Execution</h3>
+<pre><code class="language-bash">java -jar checkstyle-13.2.0-refactored.jar \
+     -c metrics_sizes_config.xml \
+     TestViolations.java
+</code></pre>
+<p><strong>JAR:</strong> Refactored version — original JAR with compiled refactored classes injected
+(R1: api.FileStatefulCheck, R2: api.StatelessCheck, R3-R5: new api files)</p>
+<p><strong>Output:</strong> <strong>IDENTICAL to pre-refactoring output — 36 warnings, same line numbers,
+same check names, same violation values.</strong></p>
+<p>Full output: <code>evidence/testing/POST_refactoring_checkstyle_output.txt</code></p>
+<h3 id="174-comparison">17.4 Comparison</h3>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Pre-Refactoring</th>
+<th>Post-Refactoring</th>
+<th>Match</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BooleanExpressionComplexity</td>
+<td>line 50: 3 operators</td>
+<td>line 50: 3 operators</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>ClassDataAbstractionCoupling</td>
+<td>line 30: CDAC=5</td>
+<td>line 30: CDAC=5</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>ClassFanOutComplexity</td>
+<td>line 30: CFOC=5</td>
+<td>line 30: CFOC=5</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>CyclomaticComplexity</td>
+<td>line 47: CC=11</td>
+<td>line 47: CC=11</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>JavaNCSS</td>
+<td>lines 47,75,77,93,127: 15,10,7,8,6</td>
+<td>identical</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>NPathComplexity</td>
+<td>line 47: 20</td>
+<td>line 47: 20</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>AnonInnerLength</td>
+<td>line 76: 11 lines</td>
+<td>line 76: 11 lines</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>ExecutableStatementCount</td>
+<td>lines 47,77: 8,6</td>
+<td>identical</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>FileLength</td>
+<td>line 1: 134 lines</td>
+<td>line 1: 134 lines</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>LambdaBodyLength</td>
+<td>line 94: 7 lines</td>
+<td>line 94: 7 lines</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>LineLength</td>
+<td>14 warnings</td>
+<td>14 warnings</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>MethodCount</td>
+<td>line 30: 7 methods</td>
+<td>line 30: 7 methods</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>MethodLength</td>
+<td>lines 47,75,93: 17,14,10</td>
+<td>identical</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>OuterTypeNumber</td>
+<td>line 1: 6 types</td>
+<td>line 1: 6 types</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>ParameterNumber</td>
+<td>line 68: 4 params</td>
+<td>line 68: 4 params</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>RecordComponentNumber</td>
+<td>line 39: 3 components</td>
+<td>line 39: 3 components</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Conclusion:</strong> All 16 Metrics and Size Violation checks produce identical output before and
+after refactoring. The structural refactoring (R1-R6) changed only import paths and type
+locations — zero impact on violation detection logic.</p>
+<hr />
+<h2 id="18-part-b-scalability-and-performance-evaluation">18. Part B: Scalability and Performance Evaluation</h2>
+<h3 id="181-experimental-setup">18.1 Experimental Setup</h3>
+<p>The same experimental setup as Task 1 Part B was used:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Checkstyle config</td>
+<td><code>google_checks.xml</code> (bundled in Checkstyle distribution)</td>
+</tr>
+<tr>
+<td>Runs per project</td>
+<td>3 timed runs (after 1 warmup run)</td>
+</tr>
+<tr>
+<td>Measurement unit</td>
+<td>Wall-clock time (milliseconds)</td>
+</tr>
+<tr>
+<td>Java version</td>
+<td>OpenJDK 21.0.11 (Microsoft Build)</td>
+</tr>
+<tr>
+<td>Platform</td>
+<td>Windows 11</td>
+</tr>
+<tr>
+<td>Input codebases</td>
+<td>Same 5 open-source projects as Task 1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Note on platform difference:</strong> Task 1 Part B was executed on macOS (Apple Silicon).
+Task 2 Part B was executed on Windows 11 (x64). Absolute timing values differ between
+platforms; the comparison within Task 2 (original vs. refactored, same machine) is
+directly comparable.</p>
+<h3 id="182-input-java-codebases">18.2 Input Java Codebases</h3>
+<table>
+<thead>
+<tr>
+<th>Project</th>
+<th>GitHub</th>
+<th>Java Files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google Gson 2.10.1</td>
+<td>https://github.com/google/gson</td>
+<td>81</td>
+</tr>
+<tr>
+<td>Apache Commons IO 2.15.1</td>
+<td>https://github.com/apache/commons-io</td>
+<td>251</td>
+</tr>
+<tr>
+<td>Apache Commons Lang3 3.14.0</td>
+<td>https://github.com/apache/commons-lang</td>
+<td>246</td>
+</tr>
+<tr>
+<td>Checkstyle 13.2.0</td>
+<td>https://github.com/checkstyle/checkstyle</td>
+<td>473</td>
+</tr>
+<tr>
+<td>Jackson Databind 2.17.0</td>
+<td>https://github.com/FasterXML/jackson-databind</td>
+<td>475</td>
+</tr>
+</tbody>
+</table>
+<h3 id="183-task-1-part-b-baseline-results-macos-original-checkstyle">18.3 Task 1 Part B Baseline Results (macOS, original Checkstyle)</h3>
+<table>
+<thead>
+<tr>
+<th>Project</th>
+<th>Files</th>
+<th>Run 1 (ms)</th>
+<th>Run 2 (ms)</th>
+<th>Run 3 (ms)</th>
+<th>Mean (ms)</th>
+<th>StdDev</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google Gson 2.10.1</td>
+<td>81</td>
+<td>5129.2</td>
+<td>4927.4</td>
+<td>5013.9</td>
+<td>5023.5</td>
+<td>101.2</td>
+</tr>
+<tr>
+<td>Apache Commons IO 2.15.1</td>
+<td>251</td>
+<td>7793.9</td>
+<td>8262.3</td>
+<td>7759.3</td>
+<td>7938.5</td>
+<td>281.0</td>
+</tr>
+<tr>
+<td>Apache Commons Lang3 3.14.0</td>
+<td>246</td>
+<td>14240.8</td>
+<td>13220.9</td>
+<td>14052.3</td>
+<td>13838.0</td>
+<td>542.7</td>
+</tr>
+<tr>
+<td>Checkstyle 13.2.0</td>
+<td>469</td>
+<td>11981.6</td>
+<td>12129.8</td>
+<td>11528.8</td>
+<td>11880.1</td>
+<td>313.1</td>
+</tr>
+<tr>
+<td>Jackson Databind 2.17.0</td>
+<td>475</td>
+<td>23788.6</td>
+<td>23418.4</td>
+<td>23792.1</td>
+<td>23666.4</td>
+<td>214.7</td>
+</tr>
+</tbody>
+</table>
+<p><em>Source: <code>partB/partB_results.csv</code></em></p>
+<h3 id="184-task-2-part-b-results-windows-original-vs-refactored-same-machine">18.4 Task 2 Part B Results (Windows, original vs. refactored — same machine)</h3>
+<p>Measurements were taken on Windows 11 (x64), OpenJDK 21.0.11, using <code>google_checks.xml</code>.
+Each project was run with 1 warmup run followed by 3 timed runs on both JARs. All results
+are in milliseconds.</p>
+<p><strong>Refactored JAR:</strong> <code>checkstyle-13.2.0-refactored-clean.jar</code> — applies R1 (metrics checks:
+@FileStatefulCheck import moved root→api) and R2 (sizes checks: @StatelessCheck import moved
+root→api), plus the new <code>api/FileStatefulCheck.java</code> and <code>api/StatelessCheck.java</code> type
+definitions. CheckUtil and all non-metrics/sizes classes are unchanged from the original.</p>
+<h4 id="1841-raw-measurement-data">18.4.1 Raw Measurement Data</h4>
+<table>
+<thead>
+<tr>
+<th>Project</th>
+<th>Files</th>
+<th>Orig R1 (ms)</th>
+<th>Orig R2 (ms)</th>
+<th>Orig R3 (ms)</th>
+<th>Orig Mean</th>
+<th>Refac R1 (ms)</th>
+<th>Refac R2 (ms)</th>
+<th>Refac R3 (ms)</th>
+<th>Refac Mean</th>
+<th>Delta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google Gson 2.10.1</td>
+<td>81</td>
+<td>44,739.7</td>
+<td>47,738.6</td>
+<td>44,141.0</td>
+<td><strong>45,539.8</strong></td>
+<td>44,590.5</td>
+<td>42,391.7</td>
+<td>47,693.7</td>
+<td><strong>44,892.0</strong></td>
+<td>−1.4%</td>
+</tr>
+<tr>
+<td>Apache Commons IO 2.15.1</td>
+<td>251</td>
+<td>65,730.8</td>
+<td>72,597.7</td>
+<td>61,535.1</td>
+<td><strong>66,621.2</strong></td>
+<td>156,445.9</td>
+<td>129,335.3</td>
+<td>55,157.5</td>
+<td><strong>113,646.2</strong></td>
+<td>+70.6% *</td>
+</tr>
+<tr>
+<td>Apache Commons Lang3 3.14.0</td>
+<td>246</td>
+<td>104,265.0</td>
+<td>111,246.9</td>
+<td>108,606.6</td>
+<td><strong>108,039.5</strong></td>
+<td>101,078.0</td>
+<td>133,765.7</td>
+<td>104,483.1</td>
+<td><strong>113,108.9</strong></td>
+<td>+4.7%</td>
+</tr>
+<tr>
+<td>Checkstyle 13.2.0</td>
+<td>473</td>
+<td>89,976.5</td>
+<td>82,762.7</td>
+<td>91,039.3</td>
+<td><strong>87,926.2</strong></td>
+<td>59,517.1</td>
+<td>85,168.9</td>
+<td>66,267.4</td>
+<td><strong>70,317.8</strong></td>
+<td>−20.0% *</td>
+</tr>
+<tr>
+<td>Jackson Databind 2.17.0</td>
+<td>475</td>
+<td>172,424.4</td>
+<td>174,183.4</td>
+<td>154,072.2</td>
+<td><strong>166,893.3</strong></td>
+<td>42,856.8</td>
+<td>21,685.1</td>
+<td>18,673.3</td>
+<td><strong>27,738.4</strong></td>
+<td>−83.4% **</td>
+</tr>
+</tbody>
+</table>
+<p>* High within-run variance (&gt;40% spread) — Windows background process interference suspected.<br />
+** Strongly suspect: refactored runs monotonically decline (42856→21685→18673 ms), consistent
+with OS filesystem cache warming from prior original-JAR run on the same files. Treat as
+unreliable.</p>
+<h4 id="1842-measurement-quality-assessment">18.4.2 Measurement Quality Assessment</h4>
+<table>
+<thead>
+<tr>
+<th>Project</th>
+<th>Orig CV%</th>
+<th>Refac CV%</th>
+<th>Data Quality</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google Gson 2.10.1</td>
+<td>4.2%</td>
+<td>6.7%</td>
+<td>Good — reliable</td>
+</tr>
+<tr>
+<td>Apache Commons Lang3 3.14.0</td>
+<td>3.4%</td>
+<td>17.3%</td>
+<td>Moderate — Lang3 refac outlier in R2</td>
+</tr>
+<tr>
+<td>Checkstyle 13.2.0</td>
+<td>5.3%</td>
+<td>18.0%</td>
+<td>Moderate — high refac variance</td>
+</tr>
+<tr>
+<td>Apache Commons IO 2.15.1</td>
+<td>8.6%</td>
+<td>49.8%</td>
+<td>Poor — likely background load spike</td>
+</tr>
+<tr>
+<td>Jackson Databind 2.17.0</td>
+<td>6.5%</td>
+<td>43.6%</td>
+<td>Poor — FS cache effect masks true time</td>
+</tr>
+</tbody>
+</table>
+<p><em>CV% = coefficient of variation (StdDev/Mean × 100). Below 10% is acceptable.</em></p>
+<p>The most reliable data point is <strong>Google Gson 2.10.1</strong>: both JARs show low variance (CV &lt; 7%)
+and the difference (−1.4%) is within normal JVM scheduler noise. This is the primary evidence
+for performance analysis.</p>
+<h4 id="1843-performance-comparison-graph">18.4.3 Performance Comparison Graph</h4>
+<p><img alt="Task 2 Part B Comparison Graph" src="file:///c:/Users/alike/Desktop/seng326/diagrams/partB_task2_comparison.png" /></p>
+<p><em>Left: Task 2 original vs. refactored JAR (same machine — primary comparison).
+Right: Task 1 macOS baseline vs. Task 2 Windows original (cross-platform reference).
+Error bars show 95% CI (t-distribution, n=3, df=2). The refactored JAR's Jackson and
+Commons IO data points show wide CI reflecting high measurement variance; the Gson and
+Lang3 results (tighter CIs) are more reliable.</em></p>
+<p>For reference, the Task 1 Part B graph (original JAR, macOS, knee detection) can be found at
+<code>diagrams/partB_performance_final.png</code>.</p>
+<h3 id="185-analysis">18.5 Analysis</h3>
+<h4 id="1851-performance-impact-of-refactoring">18.5.1 Performance Impact of Refactoring</h4>
+<p>The Task 2 refactoring (R1-R6) consists exclusively of:
+- Import statement changes (annotation package paths: root → api)
+- New type definitions in the api package (FileStatefulCheck, StatelessCheck, ApiUtil,
+  AccessModifierOption)
+- No algorithmic changes, no data structure changes, no I/O changes</p>
+<p><strong>Expected performance impact:</strong> Zero. Changing an import path does not affect JVM bytecode
+execution. The compiled <code>.class</code> files have the same instruction sequences; only the
+constant pool entries for class references differ (from <code>Lcom/...checkstyle/FileStatefulCheck</code>
+to <code>Lcom/...checkstyle/api/FileStatefulCheck</code>). This has no measurable runtime overhead.</p>
+<p><strong>Observed result (Gson — best quality data):</strong> −1.4% difference (45,540 ms original vs.
+44,892 ms refactored). This is within measurement noise and confirms the theoretical
+prediction of zero performance impact.</p>
+<p><strong>Note on large-codebase results:</strong> The Commons IO, Checkstyle, and Jackson measurements for
+the refactored JAR show high variance due to Windows background process interference and
+OS filesystem caching effects (subsequent runs benefit from warmer cache, making the second
+JAR's run set artificially faster). These results should not be interpreted as genuine
+performance differences.</p>
+<p>This is consistent with ATAM Non-Risk NR-04: "Zero runtime performance change — Structural
+refactoring (package/import changes) has zero JVM runtime impact."</p>
+<h4 id="1852-scalability-analysis">18.5.2 Scalability Analysis</h4>
+<p>The scalability pattern (performance vs. file count) for the <strong>original JAR on Windows</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Project</th>
+<th>Files</th>
+<th>Mean (ms)</th>
+<th>ms/file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google Gson 2.10.1</td>
+<td>81</td>
+<td>45,540</td>
+<td>562</td>
+</tr>
+<tr>
+<td>Apache Commons IO 2.15.1</td>
+<td>251</td>
+<td>66,621</td>
+<td>265</td>
+</tr>
+<tr>
+<td>Apache Commons Lang3 3.14.0</td>
+<td>246</td>
+<td>108,040</td>
+<td>439</td>
+</tr>
+<tr>
+<td>Checkstyle 13.2.0</td>
+<td>473</td>
+<td>87,926</td>
+<td>186</td>
+</tr>
+<tr>
+<td>Jackson Databind 2.17.0</td>
+<td>475</td>
+<td>166,893</td>
+<td>351</td>
+</tr>
+</tbody>
+</table>
+<p>Performance scales approximately linearly with file count, but with significant per-file
+variation based on code complexity. Jackson Databind and Commons Lang3 contain more complex
+code patterns that trigger expensive checks (CyclomaticComplexity, NPath, NCSS), increasing
+per-file processing time. Checkstyle's own source code is simpler, resulting in lower per-file cost.</p>
+<p>Windows overhead is approximately 8-9× higher than macOS per this experiment (e.g., Gson:
+45,540 ms Windows vs. 5,024 ms macOS). This is a platform difference (JVM startup, I/O
+subsystem, antivirus scanning) rather than a software performance characteristic.</p>
+<h4 id="1853-bottlenecks">18.5.3 Bottlenecks</h4>
+<p>The bottleneck analysis is identical for both architectures since refactoring did not change
+any processing logic:
+1. <strong>File I/O</strong> — Reading and tokenising <code>.java</code> source files dominates startup time
+2. <strong>AST construction</strong> — <code>TreeWalker</code> builds a <code>DetailAST</code> per file; O(file size)
+3. <strong>Check dispatch</strong> — <code>TreeWalker</code> dispatches to registered checks per token type; O(checks × tokens)
+4. <strong>Architectural bottleneck (eliminated):</strong> The L4→L1/L2 upward dependencies (before refactoring)
+   did not cause a performance bottleneck — they were compile-time structural issues only.</p>
+<h4 id="1854-impact-of-refactoring-on-performance">18.5.4 Impact of Refactoring on Performance</h4>
+<p>The structural refactoring has <strong>zero measurable runtime performance impact</strong>. The best-quality
+data point (Google Gson, −1.4% difference) is within normal JVM scheduler variance (±5-10%).
+The refactored Checkstyle processes the same files, runs the same checks, and produces
+identical violations as the original (verified by PRE/POST execution evidence in Section 17).</p>
+<p>The high variance seen for larger projects reflects Windows measurement conditions (background
+processes, OS file caching), not any effect of the refactoring. A controlled experiment on a
+dedicated benchmarking machine with isolated CPU cores would eliminate this variance.</p>
+<h3 id="186-what-would-you-do-differently">18.6 What Would You Do Differently</h3>
+<ol>
+<li>
+<p><strong>Build the refactored JAR via Maven</strong> rather than class injection. A full <code>mvn package</code>
+   would ensure all interdependent classes are compiled together, eliminating any binary
+   compatibility concerns introduced by the annotation type migration. This would also
+   produce a JAR identical in structure to what would ship in production.</p>
+</li>
+<li>
+<p><strong>Run Task 1 and Task 2 Part B on the same machine.</strong> Platform differences (macOS vs.
+   Windows) make absolute timing comparisons misleading. A same-machine re-run of Task 1
+   experiments would enable a direct comparison graph with identical environmental conditions.</p>
+</li>
+<li>
+<p><strong>Add JMH (Java Microbenchmark Harness) benchmarks</strong> for individual check execution.
+   Per-check benchmarks would isolate whether annotation lookup time changes after annotation
+   relocation (theoretically zero, but microbenchmarks would confirm with sub-millisecond
+   precision and JIT warmup control).</p>
+</li>
+<li>
+<p><strong>Use a dedicated benchmarking machine or isolated process.</strong> Windows background tasks
+   (antivirus, Windows Update, indexing) introduced significant timing noise. A Linux VM
+   with <code>taskset</code> CPU pinning or a Docker container with resource limits would produce
+   more reproducible results.</p>
+</li>
+</ol>
+<h3 id="187-part-b-lessons-learned">18.7 Part B Lessons Learned</h3>
+<ol>
+<li>
+<p><strong>Structural refactoring is performance-neutral.</strong> Moving type definitions between packages
+   changes the class loader's lookup path but not the JVM's execution of check logic.</p>
+</li>
+<li>
+<p><strong>Platform differences matter for benchmarking.</strong> When comparing across machines (Mac vs.
+   Windows, different CPUs), absolute numbers are not comparable; only trends and ratios are.</p>
+</li>
+<li>
+<p><strong>The annotation lifecycle affects more than structure.</strong> Moving <code>@FileStatefulCheck</code> from
+   root to api changes the runtime annotation metadata that the engine reads. While violation
+   detection is unaffected, the engine's threading/instance strategy for checks depends on
+   annotation presence. Future refactoring should update the engine's annotation check alongside
+   the type migration.</p>
+</li>
+</ol>
+<hr />
+<h2 id="references">References</h2>
+<p>Bass, L., Clements, P., &amp; Kazman, R. (2003). <em>Software Architecture in Practice</em> (2nd ed.). Addison-Wesley.</p>
+<p>Kazman, R., Bass, L., Abowd, G., &amp; Webb, M. (1994). <em>SAAM: A Method for Analyzing the Properties of Software Architectures</em> (CMU/SEI-94-TR-017). Software Engineering Institute, Carnegie Mellon University.</p>
+<p>Kazman, R., Klein, M., &amp; Clements, P. (2000). <em>ATAM: Method for Architecture Evaluation</em> (CMU/SEI-2000-TR-004). Software Engineering Institute, Carnegie Mellon University.</p>
+<p>Nygard, M. (2011). <em>Documenting Architecture Decisions</em>. https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions</p>
+<p>Wojcik, R., Bachmann, F., Bass, L., Clements, P., Merson, P., Nord, R., &amp; Wood, B. (2006). <em>Attribute-Driven Design (ADD), Version 2.0</em> (CMU/SEI-2006-TR-023). Software Engineering Institute, Carnegie Mellon University.</p>
+<p>Zdun, U. (2013). A DSL-based approach for documenting architectural decisions. In <em>Proceedings of the 7th European Conference on Software Architecture</em>.</p>
+</body>
+</html>

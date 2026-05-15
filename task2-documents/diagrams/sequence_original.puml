@@ -1,0 +1,73 @@
+@startuml sequence_original
+' SENG 326 Task 2 — Sequence Diagram: ORIGINAL Architecture
+' Shows how CyclomaticComplexityCheck (representative metrics check)
+' is invoked in the ORIGINAL Checkstyle 13.2.0 (before refactoring).
+
+title Original Architecture: CyclomaticComplexityCheck Execution\n(Pre-Refactoring — checks.metrics → root [L4 → L1/L2 violation])
+
+actor Developer
+participant "Main\n(root pkg / L1)" as Main
+participant "Checker\n(root pkg / L2)" as Checker
+participant "TreeWalker\n(root pkg / L2)" as TreeWalker
+participant "PackageObjectFactory\n(root pkg / L2)" as Factory
+participant "CyclomaticComplexityCheck\n(checks.metrics / L4)" as Check
+participant "AbstractCheck\n(api pkg / L3)" as AbstractCheck
+
+note over Check
+  @FileStatefulCheck  ← imports from ROOT pkg (L1/L2)
+  Violation: L4 → L1/L2 upward dependency
+end note
+
+Developer -> Main : java -jar checkstyle.jar -c config.xml File.java
+activate Main
+
+Main -> Checker : process(files)
+activate Checker
+
+Checker -> Factory : createRootModule(config)
+activate Factory
+Factory -> Check : new CyclomaticComplexityCheck()
+note right of Factory
+  Factory loads class via reflection.
+  CyclomaticComplexityCheck imports
+  com.puppycrawl.tools.checkstyle.FileStatefulCheck
+  (root package — UPWARD dependency L4→L1)
+end note
+Factory --> Checker : check instance
+deactivate Factory
+
+Checker -> TreeWalker : process(JavaFile)
+activate TreeWalker
+
+TreeWalker -> TreeWalker : buildDetailAST(source)
+note right : Parses Java source → AST
+
+loop for each AST node of interest
+  TreeWalker -> Check : visitToken(DetailAST node)
+  activate Check
+  Check -> Check : calculateCyclomaticComplexity(node)
+  alt complexity > maxAllowed
+    Check -> AbstractCheck : log(lineNo, "CyclomaticComplexity ...")
+    activate AbstractCheck
+    AbstractCheck --> Check : violation recorded
+    deactivate AbstractCheck
+  end
+  Check --> TreeWalker
+  deactivate Check
+end
+
+TreeWalker -> Check : finishTree(DetailAST root)
+activate Check
+Check --> TreeWalker
+deactivate Check
+
+TreeWalker --> Checker
+deactivate TreeWalker
+
+Checker -> Main : violations list
+deactivate Checker
+
+Main -> Developer : stdout: [WARN] File.java:47:5: CyclomaticComplexity ...
+deactivate Main
+
+@enduml

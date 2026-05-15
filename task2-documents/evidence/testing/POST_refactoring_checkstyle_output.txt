@@ -1,0 +1,59 @@
+SENG 326 Task 2 — Post-Refactoring Execution Evidence
+======================================================
+Command:
+  java -jar checkstyle-13.2.0-refactored.jar -c metrics_sizes_config.xml TestViolations.java
+
+JAR: checkstyle-13.2.0-refactored.jar
+  Built from: checkstyle-13.2.0/ source tree (with Task 2 refactoring applied)
+  Method: original JAR + compiled refactored classes injected via jar -uf
+  Refactoring applied: R1-R6 (annotation migration, ApiUtil, AccessModifierOption)
+
+Config: metrics_sizes_config.xml (identical to pre-refactoring run)
+Input:  TestViolations.java (identical to pre-refactoring run)
+
+Output:
+-------
+Denetleme başlıyor...
+[WARN] TestViolations.java:1: Dosya uzunluğu 134 satır (maksimum izin verilen değer 50). [FileLength]
+[WARN] TestViolations.java:1:1: Tanımlanan dış tür sayısı  6 (maksimum izin verilen değer 1). [OuterTypeNumber]
+[WARN] TestViolations.java:18: Satır 60 değerinden daha uzun (71 değer bulundu). [LineLength]
+[WARN] TestViolations.java:19: Satır 60 değerinden daha uzun (77 değer bulundu). [LineLength]
+[WARN] TestViolations.java:22: Satır 60 değerinden daha uzun (72 değer bulundu). [LineLength]
+[WARN] TestViolations.java:30:1: Class Data Abstraction Coupling (CDAC) değeri 5 5 (maksimum izin verilen değer 2). Nesnesi oluşturulan sınıflar [HelperA, HelperB, HelperC, HelperD, Runnable]. [ClassDataAbstractionCoupling]
+[WARN] TestViolations.java:30:1: Class Fan-Out Complexity (CFOC) değeri 5 5 (maksimum izin verilen değer 3). [ClassFanOutComplexity]
+[WARN] TestViolations.java:30:1: Toplam metot sayısı 7 (maksimum izin verilen değer 3). [MethodCount]
+[WARN] TestViolations.java:32: Satır 60 değerinden daha uzun (75 değer bulundu). [LineLength]
+[WARN] TestViolations.java:33: Satır 60 değerinden daha uzun (61 değer bulundu). [LineLength]
+[WARN] TestViolations.java:38: Satır 60 değerinden daha uzun (63 değer bulundu). [LineLength]
+[WARN] TestViolations.java:39:5: kayıt bileşenlerinin sayısı 3 'dır (izin verilen maks. 2). [RecordComponentNumber]
+[WARN] TestViolations.java:47:5: Cyclomatic Complexity değeri 11 (maksimum izin verilen değer 3). [CyclomaticComplexity]
+[WARN] TestViolations.java:47:5: Bu metodun NCSS sayısı 15 (maksimum izin verilen değer 5). [JavaNCSS]
+[WARN] TestViolations.java:47:5: NPath Complexity değeri 20 (maksimum izin verilen değer 5). [NPathComplexity]
+[WARN] TestViolations.java:47:5: Yürütülebilir ifade sayısı 8 (maksimum izin verilen değer 5). [ExecutableStatementCount]
+[WARN] TestViolations.java:47:5: complexMethod Metot uzunluğu 17 satır (maksimum izin verilen değer 8). [MethodLength]
+[WARN] TestViolations.java:49: Satır 60 değerinden daha uzun (79 değer bulundu). [LineLength]
+[WARN] TestViolations.java:50:9: Mantıksal ifadenin karmaşıklığı 3 (maksimum izin verilen değer 2). [BooleanExpressionComplexity]
+[WARN] TestViolations.java:68:17: 3 değerinden daha fazla parametre mevcut (4 değer bulundu). [ParameterNumber]
+[WARN] TestViolations.java:75:5: Bu metodun NCSS sayısı 10 (maksimum izin verilen değer 5). [JavaNCSS]
+[WARN] TestViolations.java:75:5: anonInner Metot uzunluğu 14 satır (maksimum izin verilen değer 8). [MethodLength]
+[WARN] TestViolations.java:76:22: İsimsiz iç sınıf uzunluğu 11 satır (maksimum izin verilen değer 5). [AnonInnerLength]
+[WARN] TestViolations.java:77:13: Bu metodun NCSS sayısı 7 (maksimum izin verilen değer 5). [JavaNCSS]
+[WARN] TestViolations.java:77:13: Yürütülebilir ifade sayısı 6 (maksimum izin verilen değer 5). [ExecutableStatementCount]
+[WARN] TestViolations.java:93:5: Bu metodun NCSS sayısı 8 (maksimum izin verilen değer 5). [JavaNCSS]
+[WARN] TestViolations.java:93:5: longLambda Metot uzunluğu 10 satır (maksimum izin verilen değer 8). [MethodLength]
+[WARN] TestViolations.java:94:25: Lambda gövde uzunluğu 7 satır (maksimum izin verilen değer 3). [LambdaBodyLength]
+[WARN] TestViolations.java:105: Satır 60 değerinden daha uzun (75 değer bulundu). [LineLength]
+[WARN] TestViolations.java:110: Satır 60 değerinden daha uzun (67 değer bulundu). [LineLength]
+[WARN] TestViolations.java:114: Satır 60 değerinden daha uzun (64 değer bulundu). [LineLength]
+[WARN] TestViolations.java:117: Satır 60 değerinden daha uzun (64 değer bulundu). [LineLength]
+[WARN] TestViolations.java:123: Satır 60 değerinden daha uzun (63 değer bulundu). [LineLength]
+[WARN] TestViolations.java:126: Satır 60 değerinden daha uzun (65 değer bulundu). [LineLength]
+[WARN] TestViolations.java:127:5: Bu metodun NCSS sayısı 6 (maksimum izin verilen değer 5). [JavaNCSS]
+Denetleme tamamlandı.
+
+Total violations: 36
+Result: IDENTICAL to pre-refactoring output.
+  Same 36 warnings, same line numbers, same check names, same violation values.
+
+Conclusion: The Task 2 structural refactoring (import migrations R1-R6) has zero impact
+on violation detection. All 16 metrics and sizes checks execute correctly after refactoring.

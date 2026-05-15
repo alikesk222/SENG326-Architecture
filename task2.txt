@@ -1,0 +1,122 @@
+SENG 326 Software Architecture Group Project
+Task 2 Architectural Refactoring of Checkstyle 13.2.0
+Part A: CheckStyle Refactoring
+In this Task you will refactor an architectural slice of Checkstyle 13.2.0 into your group’s
+target architecture. This means that only a subset of Checkstyle will be refactored into the
+new architecture and the rest of the application will remain unchanged. Your refactored
+application must execute correctly and function exactly like the original Checkstyle.
+Architectural Slice Scope
+You will refactor all the checks belonging to the Metrics and Size Violations categories.
+This means:
+ These checks must be executed exclusively through your refactored target
+architecture.
+ All other Checkstyle checks and architecture must remain unchanged.
+ No hard-coding or workarounds
+ Existing configuration mechanisms must work
+ Check logic must not be rewritten
+Constraints
+ The target architecture must be fully implemented within the slice
+ No architectural “shortcuts” into other code from inside the slice
+ You may add new classes in order to implement the target architecture:
+o Only add the minimal number of classes necessary
+o Every new class must have:
+ A clear architectural role and justification
+ A single responsibility
+After Refactoring:
+ Checkstyle must execute correctly and give correct output as the original version:
+o You must show an execution of pre and post refactoring using a file with
+multiple violations including all metrics and size violations.
+o We must be able to execute and test the post refactoring version with NO
+amendments.
+ You must “prove” the implementation of the target architecture using the tools and
+steps in Task 1.
+Report A: In addition to the above, the report should contain the following:
+1- Target Architectural Style and Architectural Slice
+Clearly define and provide diagrams (C4, UML, dependency diagrams, etc) showing:
+ The Checkstyle components that were included in the architectural slice and those that
+were excluded.
+ The boundary between the refactored slice and the remaining system
+ The key constraints and benefits of the refactoring
+ How the metrics and size violation checks were implemented in the original
+architecture (sequence diagrams) in comparison to the refactored architecture.
+2- Refactoring Design
+Explain your refactoring approach and the methods to preserve the original functionality of
+the system
+Provide: detailed mapping from original classes to refactored components with justifications
+ Show how the metrics and size violation checks are implemented in the refactored
+architecture:
+o Classes, packages, required structural diagrams, tool results and screen shots,
+etc.
+o Sequence diagrams
+ Dependencies: How dependencies are structured to enforce the architecture. Which
+dependencies were removed, added, etc.
+ C4 diagrams of the refactored application
+Include suitable tool results (including ArchUnit code and their results): screen shots and
+diagrams to support your work. Supporting information includes: ArchUnit and Structurizer
+code, JQassistant queries, etc. This information should be sufficient for us to reproduce your
+work.
+3- Testing:
+ Demonstrate that all Metrics and Size Violations checks execute correctly and that
+violations match the original Checkstyle output.
+ Give details of testing experiments and evidence of results including links to the code
+used for testing.
+4- Lessons Learned
+Code submission: Include a zip file of the refactored Checkstyle application. It should
+execute correctly and reflect the contents of the report.
+Part B: Scalability and Performance Evaluation
+Repeat the same experiments from Task 1 Part B for your refactored application. Use the
+same experimental setup and input Java codebases.
+Compare the results with those in Task 1 Part B. Plot both sets of results on one graph.
+Analyze the rests of the refactored application in comparison to the original application in
+terms of:
+ performance and scalability.
+ Impact of refactoring
+ the bottlenecks, etc.
+Report Part B: Your report should contain all the above and the following:
+ The analysis of the results with respect to the original and refactored architectures
+ What would you do differently
+ Lessons Learned
+Deadline for Task 2: Saturday May 16th 12 midnight.
+Submission:
+Only ONE student should submit for each group.
+Submit: a ZIP file containing two files
+(1) the final report in non-protected pdf file and
+(2) java source code file for the application [The source code should clearly show where the
+refactoring has been implemented].
+name the zip file using the group's name.
+
+
+
+Strict Layered
+Architecture
+A strict layered architecture
+with enforced downward
+dependencies only.
+Define exactly four layers.
+Enforce compile-time layer rules
+Strong separation of concerns
+All metric and size checks reside in the same layer
+Skip layers
+Allow cross-layer dependencies
+Hide logic in utility classes
+Conceptual layering,
+
+
+(1) korumasız pdf dosyasındaki nihai rapor ve (2) uygulamanın Java kaynak kod dosyası [Kaynak kodda yeniden düzenlemenin nerede uygulandığı açıkça gösterilmelidir].,
+
+Görev 2: Checkstyle 13.2.0'ın Mimari Yeniden Yapılandırılması
+
+Detaylar ve Gereksinimler
+
+2. Görev için son teslim tarihi: 16 Mayıs Cumartesi, gece yarısı 12.
+
+
+Grup Projesi Görevi 2: Önemli Açıklama
+
+Gruplar, Checkstyle dilimini kendi gruplarına kayıtlı mimariye göre yeniden düzenlemelidir (grup kaydına bakın).
+
+Başka hiçbir mimari kabul edilmeyecektir.
+
+Tüm kodlar ve diğer içerikler de metin formatında olmalıdır; yani yalnızca resim/ekran görüntüsü kabul edilmeyecektir.
+
+Saygılarımla
